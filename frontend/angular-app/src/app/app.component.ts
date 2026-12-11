@@ -82,7 +82,15 @@ export class AppComponent {
     }
 
     toggleChatDrawer(): void {
+        if (this.chatDockService.isCollapsed()) {
+            this.chatDockService.isCollapsed.set(false);
+        }
         this.chatDrawerOpen.update((value: boolean) => !value);
+    }
+
+    openChatDock(): void {
+        this.chatDockService.isCollapsed.set(false);
+        this.chatDrawerOpen.set(false);
     }
 
     closeDrawers(): void {

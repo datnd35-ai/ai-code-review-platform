@@ -1,4 +1,5 @@
-<div class="app-shell" [class.chat-collapsed]="chatDockService.isCollapsed()">
+<div class="app-shell" [class.chat-collapsed]="chatDockService.isCollapsed()"
+    [class.sidebar-collapsed]="sidebarCollapsed() && !sidebarDrawerOpen()">
     <header class="mobile-topbar">
         <button type="button" class="mobile-btn" (click)="toggleSidebarDrawer()">Menu</button>
         <p>AI Code Review</p>
@@ -46,7 +47,16 @@
         </main>
     </section>
 
+    @if (!chatDockService.isCollapsed()) {
     <section class="dock-column" [class.mobile-open]="chatDrawerOpen()">
         <app-ai-chat-dock />
     </section>
+    }
+
+    @if (chatDockService.isCollapsed()) {
+    <button type="button" class="chat-fab" (click)="openChatDock()" aria-label="Open chat dock">
+        <span class="chat-fab-icon">‹</span>
+        <span>CHAT</span>
+    </button>
+    }
 </div>

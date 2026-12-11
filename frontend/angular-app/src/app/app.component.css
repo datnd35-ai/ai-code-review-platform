@@ -5,6 +5,7 @@
   height: 100dvh;
   background: var(--surface-bg);
   overflow: hidden;
+  position: relative;
 }
 
 .sidebar {
@@ -12,7 +13,8 @@
   background: var(--surface-sidebar);
   color: var(--text-ink);
   padding: 0.65rem 0.55rem;
-  width: 250px;
+  width: 100%;
+  box-sizing: border-box;
   min-width: 0;
   overflow-y: auto;
   overflow-x: hidden;
@@ -20,11 +22,19 @@
 }
 
 .sidebar.collapsed {
-  width: 72px;
+  width: 100%;
+}
+
+.app-shell.sidebar-collapsed {
+  grid-template-columns: 72px minmax(0, 1fr) 380px;
 }
 
 .app-shell.chat-collapsed {
-  grid-template-columns: 250px minmax(0, 1fr) 72px;
+  grid-template-columns: 250px minmax(0, 1fr);
+}
+
+.app-shell.chat-collapsed.sidebar-collapsed {
+  grid-template-columns: 72px minmax(0, 1fr);
 }
 
 .mobile-topbar {
@@ -139,9 +149,14 @@ nav {
   padding: 0.8rem;
   min-width: 0;
   min-height: 0;
+  max-width: 100%;
   height: 100%;
   overflow-y: auto;
   overflow-x: auto;
+}
+
+.app-shell.chat-collapsed .content {
+  padding-bottom: 3.2rem;
 }
 
 .dock-column {
@@ -151,32 +166,83 @@ nav {
   border-left: 1px solid var(--rule);
 }
 
+.chat-fab {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  z-index: 18;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 34px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+}
+
+.chat-fab:hover {
+  background: var(--surface-raised);
+}
+
+.chat-fab-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
 @media (max-width: 1439px) {
   .app-shell {
     grid-template-columns: 220px minmax(0, 1fr) 330px;
   }
 
+  .app-shell.sidebar-collapsed {
+    grid-template-columns: 72px minmax(0, 1fr) 330px;
+  }
+
   .app-shell.chat-collapsed {
-    grid-template-columns: 220px minmax(0, 1fr) 72px;
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .app-shell.chat-collapsed.sidebar-collapsed {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .app-shell.chat-collapsed .content {
+    padding-bottom: 3rem;
   }
 }
 
 @media (max-width: 1023px) {
   .app-shell {
+    grid-template-columns: 220px minmax(0, 1fr) 320px;
+  }
+
+  .app-shell.sidebar-collapsed {
     grid-template-columns: 76px minmax(0, 1fr) 320px;
   }
 
   .app-shell.chat-collapsed {
-    grid-template-columns: 76px minmax(0, 1fr) 72px;
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .app-shell.chat-collapsed.sidebar-collapsed {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+
+  .app-shell.chat-collapsed .content {
+    padding-bottom: 2.8rem;
   }
 
   .sidebar {
-    width: 76px;
+    width: 100%;
     padding: 0.5rem 0.4rem;
-  }
-
-  .sidebar:not(.collapsed) {
-    width: 220px;
   }
 
   nav {
@@ -282,5 +348,13 @@ nav {
 
   .dock-column.mobile-open {
     transform: translateX(0);
+  }
+
+  .chat-fab {
+    display: none;
+  }
+
+  .app-shell.chat-collapsed .content {
+    padding-bottom: 0.65rem;
   }
 }
