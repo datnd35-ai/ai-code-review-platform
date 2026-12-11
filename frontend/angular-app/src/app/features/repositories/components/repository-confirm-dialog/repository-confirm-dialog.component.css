@@ -1,0 +1,47 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--text-ink) 45%, transparent);
+  display: grid;
+  place-items: center;
+  z-index: 20;
+}
+
+.dialog {
+  width: min(460px, calc(100vw - 2rem));
+  background: var(--surface-paper);
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  padding: 1.15rem;
+}
+
+.dialog h3 {
+  margin: 0;
+}
+
+.dialog p {
+  margin: 0.75rem 0 1rem;
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  padding: 0.5rem 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.danger {
+  border-color: color-mix(in srgb, var(--bad) 65%, var(--text-ink));
+  background: var(--bad);
+  color: #fff;
+}

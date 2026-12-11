@@ -1,0 +1,86 @@
+<section class="chat-dock" [class.collapsed]="chatService.isCollapsed()">
+    <header class="dock-header">
+        <div>
+            <p class="kicker">AI ASSISTANT</p>
+            <h2>Execution Dock</h2>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="ghost" (click)="chatService.startNewConversation()">New Chat</button>
+            <button type="button" class="ghost" (click)="chatService.toggleCollapsed()">
+                {{ chatService.isCollapsed() ? 'Expand' : 'Collapse' }}
+            </button>
+        </div>
+    </header>
+
+    @if (!chatService.isCollapsed()) {
+    <section class="toolbar">
+        <label>
+            Model
+            <select [ngModel]="chatService.selectedModel()" (ngModelChange)="chatService.selectedModel.set($event)">
+                @for (model of chatService.availableModels; track model) {
+                <option [value]="model">{{ model }}</option>
+                }
+            </select>
+        </label>
+        <p class="api-status" [class.missing]="chatService.integrationStatus() === 'missing'">
+            {{ chatService.integrationStatus() === 'connected' ? 'API connected' : 'API integration pending' }}
+        </p>
+    </section>
+
+    <section class="conversation-history">
+        <p class="kicker">Conversation History</p>
+        <div class="history-list">
+            @for (conversation of chatService.conversations(); track conversation.id) {
+            <button type="button" class="history-item"
+                [class.active]="conversation.id === chatService.activeConversationId()"
+                (click)="chatService.activateConversation(conversation.id)">
+                <span class="history-title">{{ conversation.title }}</span>
+                <span class="history-time">{{ conversation.createdAt | date: 'MMM d, HH:mm' }}</span>
+            </button>
+            }
+        </div>
+    </section>
+
+    <section class="messages">
+        @for (message of activeMessages(); track message.id) {
+        <article class="message" [class.user]="message.role === 'user'"
+            [class.assistant]="message.role === 'assistant'">
+            <header>
+                <strong>{{ message.role === 'user' ? 'You' : 'Assistant' }}</strong>
+                <span>{{ message.createdAt | date: 'HH:mm:ss' }}</span>
+            </header>
+            <p>{{ message.content }}</p>
+
+            @if (message.steps?.length) {
+            <div class="steps">
+                @for (step of message.steps; track step.stage + step.label) {
+                <div class="step" [class.success]="step.status === 'success'" [class.failed]="step.status === 'failed'">
+                    <span class="stage">{{ step.stage }}</span>
+                    <span class="label">{{ step.label }}</span>
+                    <span class="status">{{ step.status }}</span>
+                </div>
+                }
+            </div>
+            }
+
+            @if (message.tokenUsage || message.costUsd) {
+            <footer class="usage">
+                @if (message.tokenUsage) {
+                <span>Tokens: {{ message.tokenUsage }}</span>
+                }
+                @if (message.costUsd) {
+                <span>Cost: ${{ message.costUsd }}</span>
+                }
+            </footer>
+            }
+        </article>
+        }
+    </section>
+
+    <footer class="chat-input">
+        <textarea [ngModel]="draft()" (ngModelChange)="draft.set($event)" rows="3"
+            placeholder="Ask AI assistant about review strategy, findings, or pipeline steps..."></textarea>
+        <button type="button" [disabled]="chatService.sending()" (click)="onSend()">Send</button>
+    </footer>
+    }
+</section>

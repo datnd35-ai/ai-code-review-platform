@@ -1,0 +1,88 @@
+<section class="workspace-panel">
+    <header>
+        <p class="kicker">SYSTEM / PULL REQUESTS</p>
+        <h1>Pull Requests</h1>
+        <p class="summary">Track PR review lifecycle and AI execution status in one compact view.</p>
+    </header>
+
+    <section class="filters">
+        <label>
+            Repository
+            <select [ngModel]="repositoryFilter()" (ngModelChange)="repositoryFilter.set($event)">
+                <option value="ALL">All</option>
+                @for (repository of repositories(); track repository) {
+                <option [value]="repository">{{ repository }}</option>
+                }
+            </select>
+        </label>
+
+        <label>
+            Author
+            <select [ngModel]="authorFilter()" (ngModelChange)="authorFilter.set($event)">
+                <option value="ALL">All</option>
+                @for (author of authors(); track author) {
+                <option [value]="author">{{ author }}</option>
+                }
+            </select>
+        </label>
+
+        <label>
+            Review Status
+            <select [ngModel]="reviewStatusFilter()" (ngModelChange)="reviewStatusFilter.set($event)">
+                <option value="ALL">All</option>
+                <option value="PENDING">Pending</option>
+                <option value="IN_REVIEW">In Review</option>
+                <option value="COMPLETED">Completed</option>
+            </select>
+        </label>
+
+        <label>
+            AI Status
+            <select [ngModel]="aiStatusFilter()" (ngModelChange)="aiStatusFilter.set($event)">
+                <option value="ALL">All</option>
+                <option value="QUEUED">Queued</option>
+                <option value="RUNNING">Running</option>
+                <option value="DONE">Done</option>
+                <option value="FAILED">Failed</option>
+            </select>
+        </label>
+    </section>
+
+    @if (filteredPullRequests().length === 0) {
+    <section class="empty-state">
+        <h2>No pull requests available</h2>
+        <p>Chưa có endpoint PR list từ backend ở phase hiện tại. UI đã sẵn sàng để bind dữ liệu thật.</p>
+    </section>
+    } @else {
+    <section class="table-shell">
+        <table>
+            <thead>
+                <tr>
+                    <th>PR</th>
+                    <th>Repository</th>
+                    <th>Author</th>
+                    <th>Review</th>
+                    <th>AI Status</th>
+                    <th>Critical</th>
+                    <th>Warnings</th>
+                    <th>Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (pr of filteredPullRequests(); track pr.id) {
+                <tr>
+                    <td>{{ pr.title }}</td>
+                    <td>{{ pr.repository }}</td>
+                    <td>{{ pr.author }}</td>
+                    <td>{{ pr.reviewStatus }}</td>
+                    <td>{{ pr.aiExecutionStatus }}</td>
+                    <td>{{ pr.criticalIssueCount }}</td>
+                    <td>{{ pr.warningCount }}</td>
+                    <td>{{ pr.updatedAt }}</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+    }
+</section>

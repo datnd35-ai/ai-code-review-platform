@@ -1,0 +1,33 @@
+<article class="repo-card">
+    <div class="head">
+        <img [src]="repository.avatarUrl" [alt]="repository.owner + ' avatar'" />
+        <div>
+            <h3>{{ repository.name }}</h3>
+            <p class="full-name">{{ repository.fullName }}</p>
+        </div>
+        <span class="badge" [class.private]="repository.visibility === 'PRIVATE'">{{ repository.visibility }}</span>
+    </div>
+
+    <p class="description">{{ repository.description }}</p>
+
+    <div class="meta-grid">
+        <p><span>Branch:</span> {{ repository.defaultBranch }}</p>
+        <p><span>PRs:</span> {{ repository.pullRequestCount }}</p>
+        <p>
+            <span>Last Review:</span>
+            {{ repository.lastReviewAt ? (repository.lastReviewAt | date: 'MMM d, y • HH:mm') : 'Never' }}
+        </p>
+        <p>
+            <span>Status:</span>
+            <strong [class.active]="repository.status === 'ACTIVE'" [class.inactive]="repository.status === 'INACTIVE'">
+                {{ repository.status }}
+            </strong>
+        </p>
+    </div>
+
+    <div class="actions">
+        <button type="button" (click)="viewDetails.emit(repository.id)">View Details</button>
+        <button type="button" (click)="openSettings.emit(repository.id)">Settings</button>
+        <button type="button" class="danger" (click)="disconnect.emit(repository.id)">Disconnect</button>
+    </div>
+</article>

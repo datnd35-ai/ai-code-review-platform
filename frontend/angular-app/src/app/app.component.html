@@ -1,0 +1,52 @@
+<div class="app-shell" [class.chat-collapsed]="chatDockService.isCollapsed()">
+    <header class="mobile-topbar">
+        <button type="button" class="mobile-btn" (click)="toggleSidebarDrawer()">Menu</button>
+        <p>AI Code Review</p>
+        <button type="button" class="mobile-btn" (click)="toggleChatDrawer()">AI Dock</button>
+    </header>
+
+    <aside class="sidebar" [class.collapsed]="sidebarCollapsed()" [class.mobile-open]="sidebarDrawerOpen()">
+        <div class="brand">
+            <div class="logo">WK</div>
+            @if (showSidebarText()) {
+            <div>
+                <p class="product">AI Code Review</p>
+                <p class="subtitle">AI Engineering Workspace</p>
+            </div>
+            }
+            <button type="button" class="collapse-btn" (click)="toggleSidebar()">
+                {{ sidebarCollapsed() ? '→' : '←' }}
+            </button>
+        </div>
+
+        <nav>
+            @for (group of menuGroups; track group.group) {
+            <section class="nav-group">
+                @if (showSidebarText()) {
+                <p class="nav-kicker">{{ group.group }}</p>
+                }
+
+                @for (menu of group.items; track menu.route) {
+                <a [routerLink]="menu.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+                    class="nav-item" [title]="menu.label" (click)="closeDrawers()">
+                    <span class="nav-icon">{{ menu.icon }}</span>
+                    @if (showSidebarText()) {
+                    <span>{{ menu.label }}</span>
+                    }
+                </a>
+                }
+            </section>
+            }
+        </nav>
+    </aside>
+
+    <section class="workspace-column" (click)="closeDrawers()">
+        <main class="content">
+            <router-outlet></router-outlet>
+        </main>
+    </section>
+
+    <section class="dock-column" [class.mobile-open]="chatDrawerOpen()">
+        <app-ai-chat-dock />
+    </section>
+</div>

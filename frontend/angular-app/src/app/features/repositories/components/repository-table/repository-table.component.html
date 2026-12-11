@@ -1,0 +1,73 @@
+<div class="desktop-table" aria-label="Repositories table">
+    <table>
+        <colgroup>
+            <col class="col-repository" />
+            <col class="col-visibility" />
+            <col class="col-branch" />
+            <col class="col-pr" />
+            <col class="col-review" />
+            <col class="col-status" />
+            <col class="col-actions" />
+        </colgroup>
+        <thead>
+            <tr>
+                <th>Repository</th>
+                <th>Visibility</th>
+                <th>Default Branch</th>
+                <th>Pull Requests</th>
+                <th>Last Review</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (repository of repositories; track repository.id) {
+            <tr>
+                <td>
+                    <div class="repository-cell">
+                        <img [src]="repository.avatarUrl" [alt]="repository.owner + ' avatar'" />
+                        <div>
+                            <p class="name">{{ repository.name }}</p>
+                            <p class="full-name">{{ repository.fullName }}</p>
+                            <p class="description">{{ repository.description }}</p>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <span class="badge" [class.private]="repository.visibility === 'PRIVATE'">{{ repository.visibility
+                        }}</span>
+                </td>
+                <td>{{ repository.defaultBranch }}</td>
+                <td>{{ repository.pullRequestCount }}</td>
+                <td>{{ repository.lastReviewAt ? (repository.lastReviewAt | date: 'MMM d, y • HH:mm') : 'Never' }}</td>
+                <td>
+                    <span class="status" [class.active]="repository.status === 'ACTIVE'"
+                        [class.inactive]="repository.status === 'INACTIVE'">
+                        {{ repository.status }}
+                    </span>
+                </td>
+                <td class="actions">
+                    <button type="button" (click)="viewDetails.emit(repository.id)">View Details</button>
+                    <button type="button" (click)="openSettings.emit(repository.id)">Settings</button>
+                    <button type="button" class="danger" (click)="disconnect.emit(repository.id)">Disconnect</button>
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="mobile-cards">
+    @for (repository of repositories; track repository.id) {
+    <app-repository-card [repository]="repository" (viewDetails)="viewDetails.emit($event)"
+        (openSettings)="openSettings.emit($event)" (disconnect)="disconnect.emit($event)" />
+    }
+</div>
+
+<footer class="pagination">
+    <p>Page {{ page }} of {{ totalPages }}</p>
+    <div>
+        <button type="button" [disabled]="page === 1" (click)="previousPage()">Previous</button>
+        <button type="button" [disabled]="page >= totalPages" (click)="nextPage()">Next</button>
+    </div>
+</footer>

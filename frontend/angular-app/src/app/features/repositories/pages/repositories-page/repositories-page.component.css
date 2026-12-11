@@ -1,0 +1,74 @@
+.repositories-page {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 1.65rem;
+}
+
+.page-header p {
+  margin: 0.35rem 0 0;
+  color: var(--text-faint);
+}
+
+.primary {
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--text-ink));
+  background: var(--accent);
+  color: var(--text-ink);
+  border-radius: 10px;
+  font-weight: 700;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.toolbar-wrap {
+  padding: 0.95rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--surface-paper);
+}
+
+.state {
+  border: 1px dashed var(--rule-hard);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  background: var(--surface-paper);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.state button {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  padding: 0.5rem 0.7rem;
+  font-weight: 600;
+}
+
+.state-error {
+  border-color: color-mix(in srgb, var(--bad) 45%, var(--surface-bg));
+  background: color-mix(in srgb, var(--bad) 10%, var(--surface-bg));
+}
+
+@media (max-width: 720px) {
+  .page-header {
+    flex-direction: column;
+  }
+
+  .primary {
+    width: 100%;
+  }
+}

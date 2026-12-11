@@ -1,0 +1,90 @@
+.repo-card {
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 1rem;
+  background: var(--surface-paper);
+}
+
+.head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.head img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.full-name {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-faint);
+}
+
+.badge {
+  margin-left: auto;
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-bg));
+  color: var(--accent-fg);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge.private {
+  background: var(--surface-raised);
+  color: var(--text-muted);
+}
+
+.description {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin: 0.75rem 0;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.meta-grid span {
+  color: var(--text-faint);
+}
+
+.active {
+  color: var(--ok);
+}
+
+.inactive {
+  color: var(--warn);
+}
+
+.actions {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.actions button {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  padding: 0.45rem 0.65rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actions .danger {
+  color: var(--bad);
+}

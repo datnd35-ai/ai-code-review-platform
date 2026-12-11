@@ -1,0 +1,24 @@
+.workspace-panel {
+  border: 1px solid var(--rule);
+  background: var(--surface-paper);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.kicker {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 0.68rem;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+}
+
+h1 {
+  margin: 0.35rem 0;
+  font-family: var(--font-serif);
+}
+
+p {
+  color: var(--text-muted);
+}

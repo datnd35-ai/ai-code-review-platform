@@ -1,0 +1,52 @@
+<div class="overlay" (click)="close.emit()">
+    <section class="dialog" (click)="$event.stopPropagation()">
+        <header>
+            <h2>Connect GitHub Repository</h2>
+            <p>Select a GitHub repository to connect with AI Code Review.</p>
+        </header>
+
+        <div class="controls">
+            <label>
+                GitHub Account
+                <select [ngModel]="accountId()" (ngModelChange)="accountId.set($event)">
+                    <option value="">All accounts</option>
+                    @for (account of accounts; track account.id) {
+                    <option [value]="account.id">{{ account.displayName }}</option>
+                    }
+                </select>
+            </label>
+
+            <label>
+                Search repositories
+                <input [ngModel]="query()" (ngModelChange)="query.set($event)"
+                    placeholder="Search available repositories..." />
+            </label>
+        </div>
+
+        <div class="list">
+            @for (repository of filteredRepositories(); track repository.id) {
+            <label class="item">
+                <input type="checkbox" [checked]="selectedIds().has(repository.id)"
+                    (change)="onRepositoryCheckboxChange($event, repository.id)" />
+                <img [src]="repository.avatarUrl" [alt]="repository.owner + ' avatar'" />
+                <div>
+                    <p class="name">{{ repository.name }}</p>
+                    <p class="full-name">{{ repository.fullName }}</p>
+                </div>
+                <span class="badge" [class.private]="repository.visibility === 'PRIVATE'">
+                    {{ repository.visibility }}
+                </span>
+            </label>
+            } @empty {
+            <p class="no-result">No repositories available for this filter.</p>
+            }
+        </div>
+
+        <footer>
+            <button type="button" class="ghost" (click)="close.emit()">Cancel</button>
+            <button type="button" class="primary" [disabled]="selectedIds().size === 0" (click)="submit()">
+                Connect Selected
+            </button>
+        </footer>
+    </section>
+</div>

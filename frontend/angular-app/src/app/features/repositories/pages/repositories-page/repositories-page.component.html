@@ -1,0 +1,55 @@
+<section class="repositories-page">
+    <header class="page-header">
+        <div>
+            <h1>Repositories</h1>
+            <p>Manage your connected GitHub repositories and monitor their code quality.</p>
+        </div>
+        <button type="button" class="primary" (click)="openConnectDialog()">+ Connect Repository</button>
+    </header>
+
+    @if (loading()) {
+    <section class="state state-loading">
+        <p>Loading repositories...</p>
+    </section>
+    } @else if (error()) {
+    <section class="state state-error">
+        <p>{{ error() }}</p>
+        <button type="button" (click)="retry()">Retry</button>
+    </section>
+    } @else {
+    @if (allRepositories().length === 0) {
+    <app-repository-empty-state (connect)="openConnectDialog()" />
+    } @else {
+    <app-repository-stats [stats]="stats()" />
+
+    <section class="toolbar-wrap">
+        <app-repository-toolbar [searchQuery]="searchQuery()" [visibility]="visibility()" [status]="status()"
+            [sortBy]="sortBy()" (searchQueryChange)="onSearchQueryChange($event)"
+            (visibilityChange)="onVisibilityChange($event)" (statusChange)="onStatusChange($event)"
+            (sortByChange)="onSortByChange($event)" />
+    </section>
+
+    @if (filteredRepositories().length === 0) {
+    <section class="state">
+        <p>No repositories match your current filters.</p>
+    </section>
+    } @else {
+    <app-repository-table [repositories]="paginatedRepositories()" [page]="page()" [pageSize]="pageSize"
+        [totalItems]="filteredRepositories().length" (viewDetails)="viewDetails($event)"
+        (openSettings)="openSettings($event)" (disconnect)="requestDisconnect($event)"
+        (pageChange)="onPageChange($event)" />
+    }
+    }
+    }
+
+    @if (isConnectDialogOpen()) {
+    <app-repository-connect-dialog [accounts]="githubAccounts()" [repositories]="connectableRepositories()"
+        (close)="closeConnectDialog()" (connect)="connectRepositories($event)" />
+    }
+
+    @if (repositoryToDisconnect(); as repository) {
+    <app-repository-confirm-dialog title="Disconnect repository"
+        [message]="'Do you want to disconnect ' + repository.fullName + '? This action removes repository metrics from dashboard.'"
+        (cancel)="cancelDisconnect()" (confirm)="confirmDisconnect()" />
+    }
+</section>

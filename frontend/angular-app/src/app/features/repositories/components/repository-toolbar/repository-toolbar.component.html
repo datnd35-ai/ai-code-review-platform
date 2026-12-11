@@ -1,0 +1,34 @@
+<section class="toolbar">
+    <label class="search-field">
+        <span>🔍</span>
+        <input type="text" [ngModel]="searchQuery" (ngModelChange)="searchQueryChange.emit($event)"
+            placeholder="Search repositories..." />
+    </label>
+
+    <label>
+        Visibility
+        <select [ngModel]="visibility" (ngModelChange)="visibilityChange.emit($event)">
+            <option value="ALL">All</option>
+            <option value="PUBLIC">Public</option>
+            <option value="PRIVATE">Private</option>
+        </select>
+    </label>
+
+    <label>
+        Status
+        <select [ngModel]="status" (ngModelChange)="statusChange.emit($event)">
+            <option value="ALL">All</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+        </select>
+    </label>
+
+    <label>
+        Sort
+        <select [ngModel]="sortBy" (ngModelChange)="sortByChange.emit($event)">
+            <option value="RECENTLY_ADDED">Recently Added</option>
+            <option value="RECENTLY_UPDATED">Recently Updated</option>
+            <option value="NAME_ASC">Name A-Z</option>
+        </select>
+    </label>
+</section>

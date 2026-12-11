@@ -1,0 +1,143 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--text-ink) 45%, transparent);
+  display: grid;
+  place-items: center;
+  z-index: 20;
+}
+
+.dialog {
+  width: min(760px, calc(100vw - 2rem));
+  max-height: 85vh;
+  overflow: auto;
+  background: var(--surface-paper);
+  border-radius: 14px;
+  border: 1px solid var(--rule);
+  padding: 1rem;
+}
+
+header h2 {
+  margin: 0;
+}
+
+header p {
+  margin: 0.45rem 0 0;
+  color: var(--text-faint);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+select,
+input {
+  height: 40px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 0 0.65rem;
+  color: var(--text-ink);
+  background: var(--surface-paper);
+}
+
+.list {
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 0.5rem;
+  max-height: 360px;
+  overflow: auto;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  gap: 0.65rem;
+  align-items: center;
+  border-radius: 10px;
+  padding: 0.55rem;
+}
+
+.item:hover {
+  background: var(--surface-raised);
+}
+
+.item img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.full-name {
+  margin: 0.15rem 0 0;
+  color: var(--text-faint);
+  font-size: 0.8rem;
+}
+
+.badge {
+  font-size: 0.75rem;
+  border-radius: 999px;
+  padding: 0.18rem 0.55rem;
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-bg));
+  color: var(--accent-fg);
+}
+
+.badge.private {
+  background: var(--surface-raised);
+  color: var(--text-muted);
+}
+
+.no-result {
+  color: var(--text-faint);
+  text-align: center;
+}
+
+footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+button {
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  height: 40px;
+  padding: 0 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--surface-paper);
+  color: var(--text-ink);
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--text-ink));
+  color: var(--text-ink);
+}
+
+button[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+  .controls {
+    grid-template-columns: 1fr;
+  }
+}

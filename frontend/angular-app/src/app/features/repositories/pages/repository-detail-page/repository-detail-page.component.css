@@ -1,0 +1,36 @@
+.detail-shell {
+  background: var(--surface-paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.back-link {
+  color: var(--accent-fg);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--text-faint);
+}
+
+.meta-grid {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+}
+
+.meta-grid article {
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+
+.label {
+  color: var(--text-faint);
+  font-size: 0.85rem;
+  margin: 0;
+}

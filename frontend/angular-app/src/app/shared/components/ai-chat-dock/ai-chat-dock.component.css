@@ -1,0 +1,248 @@
+.chat-dock {
+  border-left: 1px solid var(--border-color);
+  background: var(--surface-paper);
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+}
+
+.chat-dock.collapsed {
+  overflow: hidden;
+}
+
+.dock-header {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--text-faint);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+h2 {
+  margin: 0.15rem 0 0;
+  font-size: 1rem;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.ghost,
+.chat-input button,
+.history-item {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.ghost {
+  height: 32px;
+  padding: 0 0.55rem;
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: end;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+select {
+  border: 1px solid var(--border-color);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  border-radius: 6px;
+  height: 34px;
+}
+
+.api-status {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ok);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.api-status.missing {
+  color: var(--warn);
+}
+
+.conversation-history {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.history-list {
+  margin-top: 0.35rem;
+  display: grid;
+  gap: 0.3rem;
+  max-height: 120px;
+  overflow: auto;
+}
+
+.history-item {
+  text-align: left;
+  padding: 0.45rem 0.5rem;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.history-item.active {
+  background: var(--surface-raised);
+  border-color: var(--rule-hard);
+}
+
+.history-title {
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-time {
+  font-size: 0.68rem;
+  color: var(--text-faint);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.messages {
+  overflow: auto;
+  min-height: 0;
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.message {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.55rem;
+  background: var(--surface-raised);
+}
+
+.message.user {
+  border-color: var(--rule-hard);
+}
+
+.message header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  margin-bottom: 0.35rem;
+  color: var(--text-faint);
+}
+
+.message p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.steps {
+  margin-top: 0.5rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.3rem 0.35rem;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.step.success {
+  border-color: color-mix(in srgb, var(--ok) 50%, var(--rule));
+}
+
+.step.failed {
+  border-color: color-mix(in srgb, var(--bad) 50%, var(--rule));
+}
+
+.stage {
+  color: var(--accent-fg);
+}
+
+.status {
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.usage {
+  margin-top: 0.4rem;
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.68rem;
+  color: var(--text-faint);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.chat-input {
+  border-top: 1px solid var(--border-color);
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 70px;
+  max-height: 140px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  border-radius: var(--radius-md);
+  padding: 0.55rem;
+  font-family: 'Instrument Sans', Inter, sans-serif;
+}
+
+.chat-input button {
+  height: 34px;
+  justify-self: end;
+  min-width: 82px;
+  background: var(--accent);
+  color: var(--text-ink);
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--text-ink));
+}
+
+@media (max-width: 767px) {
+  .chat-dock {
+    border-left: none;
+  }
+
+  .dock-header {
+    padding-block: 0.55rem;
+  }
+}

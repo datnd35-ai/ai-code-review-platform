@@ -1,0 +1,54 @@
+<section class="workspace-panel">
+    <header class="top">
+        <div>
+            <p class="kicker">SYSTEM / CODE REVIEWS</p>
+            <h1>Code Review Workspace</h1>
+            <p class="summary">Inspect findings, execution pipeline, and validation traces in one technical view.</p>
+        </div>
+        <span class="status-pill">Execution pipeline: idle</span>
+    </header>
+
+    <section class="summary-grid">
+        <article>
+            <p class="label">Critical Issues</p>
+            <p class="value">0</p>
+        </article>
+        <article>
+            <p class="label">Warnings</p>
+            <p class="value">0</p>
+        </article>
+        <article>
+            <p class="label">Suggestions</p>
+            <p class="value">0</p>
+        </article>
+        <article>
+            <p class="label">Review Status</p>
+            <p class="value">No run</p>
+        </article>
+    </section>
+
+    <section class="split">
+        <article class="panel">
+            <h2>AI Findings</h2>
+            @if (findings().length === 0) {
+            <p class="empty">Chưa có findings vì chưa có API execution run cho workspace này.</p>
+            } @else {
+            <ul>
+                @for (finding of findings(); track finding.id) {
+                <li>{{ finding.title }}</li>
+                }
+            </ul>
+            }
+        </article>
+
+        <article class="panel">
+            <h2>Execution Logs</h2>
+            <div class="log-box">
+                <p><span>GATE</span> Awaiting execution trigger...</p>
+                <p><span>TOOL</span> Toolchain not started.</p>
+                <p><span>EXECUTION</span> No runtime activity.</p>
+                <p><span>REPLY</span> No assistant output.</p>
+            </div>
+        </article>
+    </section>
+</section>

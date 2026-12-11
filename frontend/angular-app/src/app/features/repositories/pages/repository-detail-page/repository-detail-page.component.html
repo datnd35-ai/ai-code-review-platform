@@ -1,0 +1,31 @@
+<section class="detail-shell">
+    <a routerLink="/repositories" class="back-link">← Back to repositories</a>
+
+    @if (repository(); as repo) {
+    <h1>{{ repo.name }}</h1>
+    <p class="muted">{{ repo.fullName }}</p>
+    <p>{{ repo.description }}</p>
+
+    <div class="meta-grid">
+        <article>
+            <p class="label">Visibility</p>
+            <p>{{ repo.visibility }}</p>
+        </article>
+        <article>
+            <p class="label">Default Branch</p>
+            <p>{{ repo.defaultBranch }}</p>
+        </article>
+        <article>
+            <p class="label">Pull Requests</p>
+            <p>{{ repo.pullRequestCount }}</p>
+        </article>
+        <article>
+            <p class="label">Total Reviews</p>
+            <p>{{ repo.reviewCount }}</p>
+        </article>
+    </div>
+    } @else {
+    <h1>Repository not found</h1>
+    <p class="muted">Repository này có thể đã bị disconnect.</p>
+    }
+</section>

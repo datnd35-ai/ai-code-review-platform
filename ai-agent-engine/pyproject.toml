@@ -1,0 +1,21 @@
+[project]
+name = "ai-agent-engine"
+version = "0.1.0"
+description = "Independent AI Agent Engine for AI Code Review Platform"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "pydantic==2.10.3",
+  "redis==5.2.1",
+  "sqlalchemy==2.0.36",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==8.3.4",
+  "ruff==0.8.4",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,53 @@
+:root {
+  color-scheme: light;
+  font-family: var(--font-sans);
+
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-sans: 'Instrument Sans', Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --surface-bg: #e5e4dc;
+  --surface-sidebar: #d6d5cc;
+  --surface-paper: #eae9e1;
+  --surface-raised: color-mix(in srgb, #292a25 6%, #eae9e1);
+  --surface-sunk: color-mix(in srgb, #292a25 10%, #eae9e1);
+
+  --text-ink: #292a25;
+  --text-muted: #4a4b44;
+  --text-faint: #707168;
+
+  --rule: #b8b7ae;
+  --rule-hard: color-mix(in srgb, #292a25 35%, #b8b7ae);
+
+  --accent: #ddb600;
+  --accent-fg: #6a5700;
+  --ok: #39866a;
+  --bad: #b94a42;
+  --warn: #9a6d00;
+
+  --shadow-soft: 0 1px 0 color-mix(in srgb, #292a25 14%, transparent);
+  --border-color: var(--rule);
+  --border-subtle: #d0d0c5;
+  --surface-primary: var(--surface-bg);
+  --surface-secondary: var(--surface-sidebar);
+  --text-primary: var(--text-ink);
+  --text-secondary: var(--text-faint);
+  --accent-primary: var(--accent);
+  --border-width: 1px;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-bg);
+  color: var(--text-ink);
+}
+
+.container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}

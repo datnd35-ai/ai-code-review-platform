@@ -1,0 +1,30 @@
+.empty-state {
+  border: 1px dashed var(--rule-hard);
+  background: var(--surface-paper);
+  border-radius: 12px;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.icon {
+  font-size: 2rem;
+}
+
+.empty-state h2 {
+  margin: 0.75rem 0 0.35rem;
+}
+
+.empty-state p {
+  margin: 0 0 1rem;
+  color: var(--text-faint);
+}
+
+.empty-state button {
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--text-ink));
+  border-radius: 10px;
+  padding: 0.65rem 1rem;
+  background: var(--accent);
+  color: var(--text-ink);
+  font-weight: 700;
+  cursor: pointer;
+}
