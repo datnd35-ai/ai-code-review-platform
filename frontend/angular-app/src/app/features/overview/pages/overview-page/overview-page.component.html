@@ -5,14 +5,72 @@
         <p class="summary">Global AI code review activity, execution health, and engineering signals.</p>
     </header>
 
+    @if (loading()) {
+    <section class="loading-box">
+        <p>Loading dashboard data...</p>
+    </section>
+    } @else {
+    <section class="summary-grid">
+        <article>
+            <p class="card-label">Repositories</p>
+            <p class="card-value">{{ repositoryStats().totalRepositories }}</p>
+            <p class="card-sub">Active: {{ repositoryStats().activeRepositories }}</p>
+        </article>
+        <article>
+            <p class="card-label">Pull Requests</p>
+            <p class="card-value">{{ pullRequestSummary().total }}</p>
+            <p class="card-sub">Open: {{ pullRequestSummary().open }}</p>
+        </article>
+        <article>
+            <p class="card-label">Review Findings</p>
+            <p class="card-value">{{ pullRequestSummary().failed + pullRequestSummary().warnings }}</p>
+            <p class="card-sub">Critical-like issues to inspect</p>
+        </article>
+        <article>
+            <p class="card-label">Executed Checks</p>
+            <p class="card-value">{{ pullRequestSummary().passed + pullRequestSummary().failed +
+                pullRequestSummary().warnings + pullRequestSummary().skipped }}</p>
+            <p class="card-sub">Across latest PR runs</p>
+        </article>
+    </section>
+
     <div class="grid">
         <article>
-            <h2>Review Throughput</h2>
-            <p>Data source chưa được kết nối ở màn này. Hãy dùng Repositories để theo dõi review hiện tại.</p>
+            <h2>Top Repositories by PR Activity</h2>
+            @if (topRepositories().length === 0) {
+            <p>No repository activity yet.</p>
+            } @else {
+            <ul class="list">
+                @for (repo of topRepositories(); track repo.id) {
+                <li>
+                    <span>{{ repo.fullName }}</span>
+                    <strong>{{ repo.pullRequestCount }} PRs</strong>
+                </li>
+                }
+            </ul>
+            }
+            <a routerLink="/repositories" class="link">Open repositories →</a>
         </article>
+
         <article>
-            <h2>Pipeline Health</h2>
-            <p>Execution telemetry sẽ hiển thị tại đây sau khi backend observability endpoints sẵn sàng.</p>
+            <h2>Recent Alerts</h2>
+            @if (latestAlerts().length === 0) {
+            <p>No warnings or failed checks in recent runs.</p>
+            } @else {
+            <ul class="list">
+                @for (alert of latestAlerts(); track alert.id) {
+                <li>
+                    <div>
+                        <p class="item-title">#{{ alert.number }} · {{ alert.title }}</p>
+                        <p class="item-meta">{{ alert.repository }} · {{ formatDate(alert.updatedAt) }}</p>
+                    </div>
+                    <strong>{{ alert.resultFailed }}F / {{ alert.resultWarnings }}W</strong>
+                </li>
+                }
+            </ul>
+            }
+            <a routerLink="/code-reviews" class="link">Investigate in Code Reviews →</a>
         </article>
     </div>
+    }
 </section>

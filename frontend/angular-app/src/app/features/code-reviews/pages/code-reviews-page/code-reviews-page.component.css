@@ -3,6 +3,8 @@
   background: var(--surface-paper);
   border-radius: 8px;
   padding: 1rem;
+  display: grid;
+  gap: 0.75rem;
 }
 
 .top {
@@ -10,6 +12,12 @@
   justify-content: space-between;
   gap: 0.6rem;
   align-items: flex-start;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 .kicker {
@@ -43,8 +51,26 @@ h1 {
   color: var(--text-faint);
 }
 
+.ghost {
+  border: 1px solid var(--rule);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  border-radius: 6px;
+  height: 30px;
+  padding: 0 0.6rem;
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ghost:disabled {
+  opacity: 0.66;
+  cursor: not-allowed;
+}
+
 .summary-grid {
-  margin-top: 0.85rem;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.55rem;
@@ -73,8 +99,55 @@ h1 {
   font-weight: 600;
 }
 
+.filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.search {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--surface-paper);
+  height: 34px;
+  padding: 0 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: min(390px, 100%);
+}
+
+.search span {
+  color: var(--text-faint);
+  font-size: 0.8rem;
+}
+
+.search input {
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-ink);
+  width: 100%;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+select {
+  border: 1px solid var(--rule);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  border-radius: 6px;
+  height: 34px;
+  padding: 0 0.55rem;
+  font-size: 0.8rem;
+}
+
 .split {
-  margin-top: 0.75rem;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.55rem;
@@ -101,6 +174,84 @@ h2 {
   color: var(--text-muted);
 }
 
+.findings-list {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.findings-list li {
+  border: 1px solid var(--rule);
+  background: var(--surface-paper);
+  border-radius: 6px;
+  padding: 0.55rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.finding-main {
+  min-width: 0;
+}
+
+.finding-title {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-ink);
+}
+
+.finding-meta {
+  margin: 0.2rem 0 0;
+  color: var(--text-faint);
+  font-size: 0.74rem;
+  word-break: break-word;
+}
+
+.finding-tags {
+  display: inline-flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.tag {
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 0.15rem 0.52rem;
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.tag.severity.critical {
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, var(--surface-paper));
+}
+
+.tag.severity.warning {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 10%, var(--surface-paper));
+}
+
+.tag.severity.suggestion {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 10%, var(--surface-paper));
+}
+
+.tag.status {
+  color: var(--text-ink);
+  background: var(--surface-paper);
+  cursor: pointer;
+}
+
+.tag.status.resolved {
+  color: var(--text-faint);
+}
+
 .log-box {
   margin-top: 0.55rem;
   border: 1px dashed var(--rule-hard);
@@ -125,11 +276,52 @@ h2 {
 }
 
 @media (max-width: 980px) {
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search {
+    width: 100%;
+  }
+
+  .filter-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .filter-actions .ghost {
+    width: 100%;
+  }
+
   .summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .split {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .top {
+    flex-direction: column;
+  }
+
+  .actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filter-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .findings-list li {
+    flex-direction: column;
+  }
+
+  .finding-tags {
+    justify-content: flex-start;
   }
 }

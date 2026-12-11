@@ -25,7 +25,7 @@
   border: 1px solid var(--border-color);
   background: var(--surface-paper);
   color: var(--text-ink);
-  border-radius: var(--radius-md);
+  border-radius: 4px;
   height: 34px;
   padding: 0 0.75rem;
   cursor: pointer;
@@ -51,7 +51,7 @@
   min-width: min(460px, 100%);
   width: min(460px, 100%);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border-radius: 4px;
   background: var(--surface-paper);
   display: flex;
   align-items: center;
@@ -84,7 +84,7 @@ select {
   border: 1px solid var(--border-color);
   background: var(--surface-paper);
   color: var(--text-ink);
-  border-radius: var(--radius-md);
+  border-radius: 4px;
   height: 36px;
   padding: 0 0.55rem;
   font-size: 0.8rem;
@@ -99,7 +99,7 @@ select {
 
 .chip {
   border: 1px solid var(--border-color);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--surface-paper);
   color: var(--text-ink);
   height: 28px;
@@ -131,7 +131,7 @@ select {
 
 .empty-state {
   border: 1px dashed var(--rule-hard);
-  border-radius: var(--radius-lg);
+  border-radius: 4px;
   background: var(--surface-paper);
   padding: 1rem;
 }
@@ -148,7 +148,7 @@ select {
 
 .table-shell {
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: 4px;
   background: var(--surface-paper);
   overflow: auto;
 }
@@ -242,7 +242,7 @@ th {
 
 .badge {
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border-radius: 4px;
   min-width: 28px;
   height: 22px;
   display: inline-grid;

@@ -1,5 +1,58 @@
 <section class="workspace-panel">
-    <p class="kicker">SYSTEM / REVIEW HISTORY</p>
-    <h1>Review History</h1>
-    <p>Historical runs sẽ hiển thị tại đây sau khi endpoint history được kết nối.</p>
+    <header>
+        <p class="kicker">SYSTEM / REVIEW HISTORY</p>
+        <h1>Review History</h1>
+        <p class="summary">Browse historical review runs, outcome status, and runtime metadata.</p>
+    </header>
+
+    <section class="toolbar-row">
+        <label class="search">
+            <span>⌕</span>
+            <input [ngModel]="query()" (ngModelChange)="query.set($event)"
+                placeholder="Search by run, repo, author, PR..." />
+        </label>
+
+        <div class="toolbar-actions">
+            <select [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+                <option value="ALL">All Status</option>
+                <option value="PASSED">Passed</option>
+                <option value="FAILED">Failed</option>
+                <option value="WARNING">Warning</option>
+            </select>
+
+            <select [ngModel]="repositoryFilter()" (ngModelChange)="repositoryFilter.set($event)">
+                <option value="ALL">All Repositories</option>
+                @for (repository of repositories(); track repository) {
+                <option [value]="repository">{{ repository }}</option>
+                }
+            </select>
+
+            <button type="button" class="ghost" (click)="clearFilters()">Reset</button>
+        </div>
+    </section>
+
+    @if (filteredRuns().length === 0) {
+    <section class="empty-state">
+        <h2>No runs found</h2>
+        <p>Try changing filter conditions.</p>
+    </section>
+    } @else {
+    <ul class="run-list">
+        @for (run of filteredRuns(); track run.id) {
+        <li>
+            <div class="main">
+                <p class="title">{{ run.title }}</p>
+                <p class="meta">{{ run.repository }} · PR #{{ run.pullRequestNumber }} · {{ run.author }}</p>
+            </div>
+
+            <div class="stats">
+                <span class="tag" [class.passed]="run.status === 'PASSED'" [class.failed]="run.status === 'FAILED'"
+                    [class.warning]="run.status === 'WARNING'">{{ run.status }}</span>
+                <span>{{ formatDuration(run.durationSec) }}</span>
+                <span>{{ formatDate(run.updatedAt) }}</span>
+            </div>
+        </li>
+        }
+    </ul>
+    }
 </section>

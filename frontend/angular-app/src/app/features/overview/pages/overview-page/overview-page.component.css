@@ -3,6 +3,8 @@
   background: var(--surface-paper);
   border-radius: 8px;
   padding: 1rem;
+  display: grid;
+  gap: 0.8rem;
 }
 
 .kicker {
@@ -25,8 +27,54 @@ h1 {
   color: var(--text-faint);
 }
 
+.loading-box {
+  border: 1px dashed var(--rule-hard);
+  border-radius: 6px;
+  background: var(--surface-paper);
+  padding: 0.8rem;
+}
+
+.loading-box p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.summary-grid article {
+  border: 1px solid var(--rule);
+  background: var(--surface-raised);
+  border-radius: 6px;
+  padding: 0.7rem;
+}
+
+.card-label {
+  margin: 0;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+}
+
+.card-value {
+  margin: 0.28rem 0 0;
+  font-size: 1.2rem;
+  color: var(--text-ink);
+  font-weight: 600;
+}
+
+.card-sub {
+  margin: 0.2rem 0 0;
+  color: var(--text-faint);
+  font-size: 0.78rem;
+}
+
 .grid {
-  margin-top: 0.85rem;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.65rem;
@@ -37,6 +85,7 @@ article {
   background: var(--surface-raised);
   border-radius: 6px;
   padding: 0.75rem;
+  min-width: 0;
 }
 
 h2 {
@@ -53,8 +102,64 @@ article p {
   font-size: 0.86rem;
 }
 
+.list {
+  list-style: none;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--surface-paper);
+  padding: 0.5rem 0.55rem;
+}
+
+.item-title {
+  margin: 0;
+  color: var(--text-ink);
+  font-size: 0.82rem;
+}
+
+.item-meta {
+  margin: 0.2rem 0 0;
+  color: var(--text-faint);
+  font-size: 0.74rem;
+}
+
+.list strong {
+  color: var(--accent-fg);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.link {
+  display: inline-block;
+  margin-top: 0.6rem;
+  color: var(--accent-fg);
+  text-decoration: none;
+  font-size: 0.8rem;
+}
+
 @media (max-width: 760px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .summary-grid {
     grid-template-columns: 1fr;
   }
 }

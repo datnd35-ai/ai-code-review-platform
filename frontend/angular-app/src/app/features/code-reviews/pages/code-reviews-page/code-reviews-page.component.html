@@ -5,37 +5,89 @@
             <h1>Code Review Workspace</h1>
             <p class="summary">Inspect findings, execution pipeline, and validation traces in one technical view.</p>
         </div>
-        <span class="status-pill">Execution pipeline: idle</span>
+        <div class="actions">
+            <span class="status-pill">Execution pipeline: {{ runningReview() ? 'running' : 'idle' }}</span>
+            <button type="button" class="ghost" (click)="runReview()" [disabled]="runningReview()">
+                {{ runningReview() ? 'Running…' : 'Run review' }}
+            </button>
+        </div>
     </header>
 
     <section class="summary-grid">
         <article>
             <p class="label">Critical Issues</p>
-            <p class="value">0</p>
+            <p class="value">{{ summary().critical }}</p>
         </article>
         <article>
             <p class="label">Warnings</p>
-            <p class="value">0</p>
+            <p class="value">{{ summary().warning }}</p>
         </article>
         <article>
             <p class="label">Suggestions</p>
-            <p class="value">0</p>
+            <p class="value">{{ summary().suggestion }}</p>
         </article>
         <article>
             <p class="label">Review Status</p>
-            <p class="value">No run</p>
+            <p class="value">{{ summary().open === 0 ? 'Stable' : 'Needs triage' }}</p>
         </article>
+    </section>
+
+    <section class="filters">
+        <label class="search">
+            <span>⌕</span>
+            <input [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Search findings..." />
+        </label>
+
+        <div class="filter-actions">
+            <select [ngModel]="severityFilter()" (ngModelChange)="severityFilter.set($event)">
+                <option value="ALL">All Severity</option>
+                <option value="CRITICAL">Critical</option>
+                <option value="WARNING">Warning</option>
+                <option value="SUGGESTION">Suggestion</option>
+            </select>
+
+            <select [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+                <option value="ALL">All Status</option>
+                <option value="OPEN">Open</option>
+                <option value="RESOLVED">Resolved</option>
+            </select>
+
+            <select [ngModel]="repositoryFilter()" (ngModelChange)="repositoryFilter.set($event)">
+                <option value="ALL">All Repositories</option>
+                @for (repository of repositories(); track repository) {
+                <option [value]="repository">{{ repository }}</option>
+                }
+            </select>
+
+            <button type="button" class="ghost" (click)="clearFilters()">Reset</button>
+        </div>
     </section>
 
     <section class="split">
         <article class="panel">
             <h2>AI Findings</h2>
-            @if (findings().length === 0) {
-            <p class="empty">Chưa có findings vì chưa có API execution run cho workspace này.</p>
+            @if (filteredFindings().length === 0) {
+            <p class="empty">No findings match current filters.</p>
             } @else {
-            <ul>
-                @for (finding of findings(); track finding.id) {
-                <li>{{ finding.title }}</li>
+            <ul class="findings-list">
+                @for (finding of filteredFindings(); track finding.id) {
+                <li>
+                    <div class="finding-main">
+                        <p class="finding-title">{{ finding.title }}</p>
+                        <p class="finding-meta">{{ finding.repository }} · PR #{{ finding.pullRequestNumber }} · {{
+                            finding.filePath }}:{{ finding.line }}</p>
+                    </div>
+
+                    <div class="finding-tags">
+                        <span class="tag severity" [class.critical]="finding.severity === 'CRITICAL'"
+                            [class.warning]="finding.severity === 'WARNING'"
+                            [class.suggestion]="finding.severity === 'SUGGESTION'">{{ finding.severity }}</span>
+                        <button type="button" class="tag status" [class.resolved]="finding.status === 'RESOLVED'"
+                            (click)="toggleFindingStatus(finding.id)">
+                            {{ finding.status === 'OPEN' ? 'Mark resolved' : 'Reopen' }}
+                        </button>
+                    </div>
+                </li>
                 }
             </ul>
             }
@@ -44,10 +96,12 @@
         <article class="panel">
             <h2>Execution Logs</h2>
             <div class="log-box">
-                <p><span>GATE</span> Awaiting execution trigger...</p>
-                <p><span>TOOL</span> Toolchain not started.</p>
-                <p><span>EXECUTION</span> No runtime activity.</p>
-                <p><span>REPLY</span> No assistant output.</p>
+                @for (line of executionLogs(); track $index) {
+                <p>
+                    <span>{{ line.split(']')[0].replace('[', '') }}</span>
+                    {{ line.split('] ').slice(1).join('] ') }}
+                </p>
+                }
             </div>
         </article>
     </section>

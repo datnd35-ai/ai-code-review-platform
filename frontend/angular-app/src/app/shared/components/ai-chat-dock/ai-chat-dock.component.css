@@ -45,7 +45,7 @@ h2 {
 .chat-input button,
 .history-item {
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border-radius: 4px;
   background: var(--surface-paper);
   color: var(--text-ink);
   cursor: pointer;
@@ -79,7 +79,7 @@ select {
   border: 1px solid var(--border-color);
   background: var(--surface-paper);
   color: var(--text-ink);
-  border-radius: 6px;
+  border-radius: 4px;
   height: 34px;
 }
 
@@ -142,7 +142,7 @@ select {
 
 .message {
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: 4px;
   padding: 0.55rem;
   background: var(--surface-raised);
 }
@@ -178,7 +178,7 @@ select {
   gap: 0.35rem;
   font-size: 0.68rem;
   border: 1px dashed var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: 4px;
   padding: 0.3rem 0.35rem;
   font-family: 'JetBrains Mono', ui-monospace, monospace;
 }
@@ -223,7 +223,7 @@ textarea {
   border: 1px solid var(--border-color);
   background: var(--surface-paper);
   color: var(--text-ink);
-  border-radius: var(--radius-md);
+  border-radius: 4px;
   padding: 0.55rem;
   font-family: 'Instrument Sans', Inter, sans-serif;
 }

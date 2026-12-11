@@ -27,7 +27,7 @@
   border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--text-ink));
   background: var(--accent);
   color: var(--text-ink);
-  border-radius: 10px;
+  border-radius: 4px;
   font-weight: 700;
   padding: 0.65rem 1rem;
   cursor: pointer;
@@ -37,13 +37,13 @@
 .toolbar-wrap {
   padding: 0.95rem;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: 4px;
   background: var(--surface-paper);
 }
 
 .state {
   border: 1px dashed var(--rule-hard);
-  border-radius: var(--radius-lg);
+  border-radius: 4px;
   padding: 1.25rem;
   background: var(--surface-paper);
   text-align: center;

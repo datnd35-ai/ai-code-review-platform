@@ -32,7 +32,7 @@ export class AiChatDockService {
     readonly availableModels = ['gpt-4.1-mini', 'gpt-4.1', 'claude-3.5-sonnet'] as const;
 
     readonly selectedModel = signal<string>(this.availableModels[0]);
-    readonly isCollapsed = signal<boolean>(false);
+    readonly isCollapsed = signal<boolean>(true);
     readonly sending = signal<boolean>(false);
     readonly integrationStatus = signal<'connected' | 'missing'>('missing');
 

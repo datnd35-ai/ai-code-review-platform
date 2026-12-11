@@ -15,7 +15,7 @@ import { ActivatedRoute } from '@angular/router';
         `
       .coming-soon {
         border: 1px solid var(--rule);
-        border-radius: 8px;
+        border-radius: 4px;
         background: var(--surface-paper);
         padding: 1rem;
       }
