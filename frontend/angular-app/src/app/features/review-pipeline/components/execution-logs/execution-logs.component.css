@@ -1,0 +1,57 @@
+.log-list {
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem;
+  display: grid;
+  gap: 0.26rem;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.log-list p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.level,
+.time {
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-family: var(--font-mono);
+}
+
+.level {
+  border: none;
+  background: color-mix(in srgb, var(--surface-raised) 60%, transparent);
+  border-radius: 999px;
+  padding: 0.08rem 0.35rem;
+  color: var(--text-faint);
+}
+
+.level.warn {
+  color: var(--warn);
+}
+
+.level.error {
+  color: var(--bad);
+}
+
+.level.success {
+  color: var(--ok);
+}
+
+.time {
+  color: var(--text-faint);
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: 0.78rem;
+}

@@ -1,0 +1,53 @@
+.toolbar {
+  border: none;
+  background: var(--surface-paper);
+  border-radius: 6px;
+  padding: 0.45rem;
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-right: 0.35rem;
+  border-right: none;
+}
+
+.group:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.ghost {
+  border: 1px solid color-mix(in srgb, var(--rule) 50%, transparent);
+  background: color-mix(in srgb, var(--surface-paper) 80%, transparent);
+  color: var(--text-ink);
+  border-radius: 4px;
+  height: 29px;
+  padding: 0 0.56rem;
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--surface-raised) 72%, var(--surface-paper));
+}
+
+.ghost:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+  .group {
+    border-right: none;
+    padding-right: 0;
+  }
+}

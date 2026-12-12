@@ -1,0 +1,59 @@
+.canvas-shell {
+  border: none;
+  background: var(--surface-paper);
+  border-radius: 6px;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.canvas-hint-row {
+  border-bottom: none;
+  padding: 0.38rem 0.56rem;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--accent-fg);
+  font-family: var(--font-mono);
+}
+
+.hint.neutral {
+  color: var(--text-faint);
+}
+
+.canvas-surface {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  cursor: grab;
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--rule) 30%, transparent) 1px, transparent 0);
+  background-size: 16px 16px;
+}
+
+.canvas-surface:active {
+  cursor: grabbing;
+}
+
+.canvas-world {
+  position: relative;
+  transform-origin: 0 0;
+}
+
+.edges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.edges path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent-fg) 28%, var(--rule));
+  stroke-width: 1.2;
+}
+
+.node-wrap {
+  position: absolute;
+}

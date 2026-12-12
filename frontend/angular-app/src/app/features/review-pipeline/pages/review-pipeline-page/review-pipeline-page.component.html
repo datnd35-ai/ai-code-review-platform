@@ -1,0 +1,67 @@
+<section class="review-pipeline-page" tabindex="0" (keydown)="onKeydown($event)">
+    <header class="top">
+        <div>
+            <p class="kicker">WORKSPACE MODULE</p>
+            <h1>Review Pipeline</h1>
+            <p class="summary">Design, configure and execute AI-powered code review workflows.</p>
+        </div>
+
+        <div class="actions">
+            <span class="status-pill" [class.running]="pipelineService.pipelineStatus() === 'running'"
+                [class.success]="pipelineService.pipelineStatus() === 'success'"
+                [class.failed]="pipelineService.pipelineStatus() === 'failed'">
+                Pipeline: {{ statusLabel() }}
+            </span>
+            <button type="button" class="ghost" (click)="savePipeline()">Save Pipeline</button>
+            <button type="button" class="primary" (click)="runPipeline()"
+                [disabled]="pipelineService.pipelineStatus() === 'running'">
+                {{ pipelineService.pipelineStatus() === 'running' ? 'Running…' : 'Run Pipeline' }}
+            </button>
+        </div>
+    </header>
+
+    <app-pipeline-toolbar [canUndo]="pipelineService.canUndo" [canRedo]="pipelineService.canRedo"
+        (addNode)="openNodeLibrary()" (undo)="pipelineService.undo()" (redo)="pipelineService.redo()"
+        (zoomIn)="pipelineService.zoomIn()" (zoomOut)="pipelineService.zoomOut()" (fitView)="pipelineService.fitView()"
+        (autoLayout)="pipelineService.autoLayout()" (executionHistory)="openExecutionHistory()" />
+
+    @if (pipelineService.loading()) {
+    <section class="loading-box">
+        <p>Loading review pipeline workspace...</p>
+    </section>
+    } @else {
+    <section class="workspace-grid">
+        @if (pipelineService.nodeLibraryOpen()) {
+        <div class="library-column">
+            <app-node-library [templates]="pipelineService.nodeTemplates" (close)="closeNodeLibrary()"
+                (addNode)="addNode($event)" />
+        </div>
+        }
+
+        <div class="canvas-column">
+            @if (pipelineService.nodes().length === 0) {
+            <div class="empty-canvas">
+                <p>No nodes in this pipeline yet.</p>
+                <button type="button" class="ghost" (click)="openNodeLibrary()">Add first node</button>
+            </div>
+            } @else {
+            <app-pipeline-canvas [nodes]="pipelineService.nodes()" [edges]="pipelineService.edges()"
+                [viewport]="pipelineService.viewport()" [selectedNodeId]="pipelineService.selectedNodeId()"
+                [connectingFromNodeId]="connectingFromNodeId()" (nodeSelect)="selectNode($event)"
+                (nodeDelete)="removeNode($event)" (startConnection)="startConnection($event)"
+                (completeConnection)="completeConnection($event)" (nodeMove)="moveNode($event)"
+                (viewportChange)="updateViewport($event)" />
+            }
+        </div>
+
+        <div class="config-column">
+            <app-node-configuration-panel [node]="pipelineService.selectedNode()" (close)="selectNode(null)"
+                (removeNode)="removeNode($event)" (updateConfig)="updateSelectedNodeConfig($event)" />
+        </div>
+    </section>
+    }
+
+    <app-pipeline-execution-panel [execution]="pipelineService.executionState()"
+        [runHistory]="pipelineService.runHistory()" [nodes]="pipelineService.nodes()"
+        [selectedTab]="pipelineService.executionTab()" (tabChange)="pipelineService.setExecutionTab($event)" />
+</section>

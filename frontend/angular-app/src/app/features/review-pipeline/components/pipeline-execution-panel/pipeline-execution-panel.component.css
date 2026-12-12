@@ -1,0 +1,112 @@
+.execution-panel {
+  border: none;
+  background: var(--surface-paper);
+  border-radius: 6px;
+  padding: 0.55rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.kicker {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.66rem;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+}
+
+.meta {
+  margin: 0.24rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.tabs {
+  display: inline-flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.tab {
+  border: 1px solid color-mix(in srgb, var(--rule) 50%, transparent);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  border-radius: 4px;
+  height: 28px;
+  padding: 0 0.55rem;
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.tab.active {
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--rule));
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface-paper));
+  color: var(--accent-fg);
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: 0.78rem;
+}
+
+.results-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.36rem;
+}
+
+.results-list li {
+  border: none;
+  border-radius: 6px;
+  padding: 0.45rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: color-mix(in srgb, var(--surface-raised) 55%, var(--surface-paper));
+}
+
+.name {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-ink);
+  font-weight: 600;
+}
+
+.summary {
+  margin: 0.2rem 0 0;
+  font-size: 0.74rem;
+  color: var(--text-faint);
+}
+
+.stats {
+  display: inline-flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  align-self: flex-start;
+}
+
+.stats span {
+  border: none;
+  background: color-mix(in srgb, var(--surface-raised) 60%, transparent);
+  border-radius: 999px;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.64rem;
+  font-family: var(--font-mono);
+  color: var(--text-faint);
+  text-transform: uppercase;
+}

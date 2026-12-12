@@ -1,0 +1,53 @@
+<section class="execution-panel">
+    <header>
+        <div>
+            <p class="kicker">Execution Panel</p>
+            <p class="meta">Status: {{ execution.status | uppercase }} · Tokens: {{ execution.tokenUsage }}</p>
+        </div>
+        <div class="tabs">
+            <button type="button" class="tab" [class.active]="selectedTab === 'logs'" (click)="tabChange.emit('logs')">
+                Execution Logs
+            </button>
+            <button type="button" class="tab" [class.active]="selectedTab === 'results'"
+                (click)="tabChange.emit('results')">
+                Node Results
+            </button>
+            <button type="button" class="tab" [class.active]="selectedTab === 'overview'"
+                (click)="tabChange.emit('overview')">
+                Overview
+            </button>
+        </div>
+    </header>
+
+    <div class="panel-body">
+        @if (selectedTab === 'logs') {
+        <app-execution-logs [logs]="execution.logs" />
+        }
+
+        @if (selectedTab === 'results') {
+        @if (nodeResults().length === 0) {
+        <p class="empty">Run pipeline to view node-level outputs.</p>
+        } @else {
+        <ul class="results-list">
+            @for (result of nodeResults(); track result.nodeId) {
+            <li>
+                <div>
+                    <p class="name">{{ result.nodeName }}</p>
+                    <p class="summary">{{ result.summary }}</p>
+                </div>
+                <div class="stats">
+                    <span>{{ result.status }}</span>
+                    <span>{{ (result.durationMs / 1000).toFixed(2) }}s</span>
+                    <span>{{ result.tokenUsage }} tokens</span>
+                </div>
+            </li>
+            }
+        </ul>
+        }
+        }
+
+        @if (selectedTab === 'overview') {
+        <app-pipeline-overview [execution]="execution" [runHistory]="runHistory" [nodes]="nodes" />
+        }
+    </div>
+</section>

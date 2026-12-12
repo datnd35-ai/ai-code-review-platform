@@ -1,0 +1,14 @@
+@if (logs.length === 0) {
+<p class="empty">No logs available. Run pipeline to stream execution events.</p>
+} @else {
+<div class="log-list">
+    @for (log of logs; track trackByIndex($index)) {
+    <p>
+        <span class="level" [class.error]="log.level === 'ERROR'" [class.warn]="log.level === 'WARN'"
+            [class.success]="log.level === 'SUCCESS'">{{ log.level }}</span>
+        <span class="time">{{ log.timestamp | date : 'HH:mm:ss' }}</span>
+        <span>{{ log.message }}</span>
+    </p>
+    }
+</div>
+}

@@ -1,0 +1,21 @@
+<section class="toolbar">
+    <div class="group">
+        <button type="button" class="ghost" (click)="addNode.emit()">+ Add Node</button>
+    </div>
+
+    <div class="group">
+        <button type="button" class="ghost" (click)="undo.emit()" [disabled]="!canUndo">Undo</button>
+        <button type="button" class="ghost" (click)="redo.emit()" [disabled]="!canRedo">Redo</button>
+    </div>
+
+    <div class="group">
+        <button type="button" class="ghost" (click)="zoomIn.emit()">Zoom In</button>
+        <button type="button" class="ghost" (click)="zoomOut.emit()">Zoom Out</button>
+        <button type="button" class="ghost" (click)="fitView.emit()">Fit View</button>
+    </div>
+
+    <div class="group">
+        <button type="button" class="ghost" (click)="autoLayout.emit()">Auto Layout</button>
+        <button type="button" class="ghost" (click)="executionHistory.emit()">Execution History</button>
+    </div>
+</section>

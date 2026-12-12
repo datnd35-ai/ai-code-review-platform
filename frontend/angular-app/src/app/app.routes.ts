@@ -42,11 +42,9 @@ export const routes: Routes = [
     {
         path: 'review-pipeline',
         loadComponent: () =>
-            import('./shared/pages/coming-soon-page.component').then((component) => component.ComingSoonPageComponent),
-        data: {
-            title: 'Review Pipeline',
-            description: 'Pipeline graph view sẽ được mở ở phase tích hợp workflow engine.',
-        },
+            import('./features/review-pipeline/pages/review-pipeline-page/review-pipeline-page.component').then(
+                (component) => component.ReviewPipelinePageComponent,
+            ),
     },
     {
         path: 'dependency-graph',

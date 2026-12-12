@@ -1,0 +1,168 @@
+.config-panel {
+  border: none;
+  background: var(--surface-paper);
+  border-radius: 6px;
+  padding: 0.62rem;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.55rem;
+  overflow: hidden;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.42rem;
+}
+
+.kicker {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.66rem;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+}
+
+h3 {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+}
+
+.description {
+  margin: 0.22rem 0 0;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+
+.field-grid {
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: 0.52rem;
+}
+
+label,
+fieldset {
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem;
+  margin: 0;
+  display: grid;
+  gap: 0.32rem;
+  background: color-mix(in srgb, var(--surface-raised) 55%, var(--surface-paper));
+}
+
+label span,
+legend {
+  font-size: 0.68rem;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-family: var(--font-mono);
+}
+
+input,
+textarea,
+select {
+  border: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+  border-radius: 4px;
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  min-height: 30px;
+  padding: 0.35rem 0.45rem;
+  font-size: 0.8rem;
+  font-family: var(--font-sans);
+  box-sizing: border-box;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.38rem;
+}
+
+.check {
+  border: none;
+  border-radius: 4px;
+  padding: 0.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.check span {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.75rem;
+  color: var(--text-ink);
+  font-family: var(--font-sans);
+}
+
+.empty-state {
+  border: none;
+  border-radius: 6px;
+  padding: 0.8rem;
+  background: var(--surface-raised);
+}
+
+.empty-state p {
+  margin: 0.35rem 0 0;
+  color: var(--text-faint);
+  font-size: 0.8rem;
+}
+
+.empty-state h3 {
+  margin: 0.32rem 0 0;
+}
+
+.ghost,
+.danger {
+  border: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  border-radius: 4px;
+  height: 28px;
+  padding: 0 0.55rem;
+  cursor: pointer;
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.danger {
+  border-color: color-mix(in srgb, var(--bad) 30%, var(--rule));
+  color: var(--bad);
+}
+
+.generic-note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 880px) {
+  .checks,
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}

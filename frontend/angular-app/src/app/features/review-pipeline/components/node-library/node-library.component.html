@@ -1,0 +1,34 @@
+<aside class="node-library">
+    <header>
+        <p class="kicker">Node Library</p>
+        <button type="button" class="ghost" (click)="close.emit()">Close</button>
+    </header>
+
+    <label class="search">
+        <span>⌕</span>
+        <input [ngModel]="query()" (ngModelChange)="query.set($event)" placeholder="Search nodes..." />
+    </label>
+
+    @if (groupedTemplates().length === 0) {
+    <p class="empty">No nodes match your search.</p>
+    } @else {
+    <div class="groups">
+        @for (group of groupedTemplates(); track group.category) {
+        <section>
+            <h4>{{ group.category }}</h4>
+            <div class="list">
+                @for (template of group.nodes; track trackByType(template)) {
+                <button type="button" class="node-item" (click)="addNode.emit(template)">
+                    <span class="icon">{{ template.icon }}</span>
+                    <span class="meta">
+                        <strong>{{ template.name }}</strong>
+                        <small>{{ template.description }}</small>
+                    </span>
+                </button>
+                }
+            </div>
+        </section>
+        }
+    </div>
+    }
+</aside>

@@ -1,0 +1,116 @@
+<aside class="config-panel">
+    @if (!node) {
+    <div class="empty-state">
+        <p class="kicker">Node Configuration</p>
+        <h3>No node selected</h3>
+        <p>Select a node on the canvas to configure model, rule, and execution options.</p>
+    </div>
+    } @else {
+    <header>
+        <div>
+            <p class="kicker">Node Configuration</p>
+            <h3>{{ node.name }}</h3>
+            <p class="description">{{ node.description }}</p>
+        </div>
+        <button type="button" class="ghost" (click)="close.emit()">Close</button>
+    </header>
+
+    <div class="field-grid">
+        @if (node.type === 'ai_code_review') {
+        <label>
+            <span>Model Provider</span>
+            <select [ngModel]="textConfig('provider', 'OpenAI')" (ngModelChange)="updateValue('provider', $event)">
+                <option value="OpenAI">OpenAI</option>
+                <option value="Azure OpenAI">Azure OpenAI</option>
+                <option value="Anthropic">Anthropic</option>
+            </select>
+        </label>
+
+        <label>
+            <span>Model Selection</span>
+            <input [ngModel]="textConfig('model', 'gpt-4.1-mini')" (ngModelChange)="updateValue('model', $event)" />
+        </label>
+
+        <label>
+            <span>System Prompt</span>
+            <textarea rows="4" [ngModel]="textConfig('systemPrompt')"
+                (ngModelChange)="updateValue('systemPrompt', $event)"></textarea>
+        </label>
+
+        <div class="two-col">
+            <label>
+                <span>Temperature</span>
+                <input type="number" step="0.1" min="0" max="2" [ngModel]="numberConfig('temperature', 0.2)"
+                    (ngModelChange)="updateValue('temperature', $event)" />
+            </label>
+            <label>
+                <span>Max Tokens</span>
+                <input type="number" min="200" [ngModel]="numberConfig('maxTokens', 2800)"
+                    (ngModelChange)="updateValue('maxTokens', $event)" />
+            </label>
+        </div>
+
+        <fieldset>
+            <legend>Review Categories</legend>
+            <div class="checks">
+                @for (category of reviewCategories; track category) {
+                <label class="check">
+                    <input type="checkbox" [checked]="hasCategory(category)"
+                        (change)="toggleReviewCategory(category, $any($event.target).checked)" />
+                    <span>{{ category }}</span>
+                </label>
+                }
+            </div>
+        </fieldset>
+        }
+
+        @if (node.type === 'rule_engine') {
+        <label>
+            <span>Rule Set Selection</span>
+            <input [ngModel]="textConfig('ruleSet', 'default-enterprise')"
+                (ngModelChange)="updateValue('ruleSet', $event)" />
+        </label>
+        <label>
+            <span>Severity Threshold</span>
+            <select [ngModel]="textConfig('severityThreshold', 'warning')"
+                (ngModelChange)="updateValue('severityThreshold', $event)">
+                <option value="critical">Critical</option>
+                <option value="warning">Warning</option>
+                <option value="info">Info</option>
+            </select>
+        </label>
+        <label>
+            <span>Custom Rules</span>
+            <textarea rows="4" [ngModel]="textConfig('customRules')"
+                (ngModelChange)="updateValue('customRules', $event)"></textarea>
+        </label>
+        }
+
+        @if (node.type === 'diff_analyzer') {
+        <label>
+            <span>Maximum Files</span>
+            <input type="number" min="1" [ngModel]="numberConfig('maxFiles', 50)"
+                (ngModelChange)="updateValue('maxFiles', $event)" />
+        </label>
+        <label>
+            <span>Excluded File Patterns (comma-separated)</span>
+            <textarea rows="3" [ngModel]="patternsAsText()" (ngModelChange)="updatePatterns($event)"></textarea>
+        </label>
+        <label>
+            <span>Maximum Diff Size</span>
+            <input type="number" min="1000" [ngModel]="numberConfig('maxDiffSize', 200000)"
+                (ngModelChange)="updateValue('maxDiffSize', $event)" />
+        </label>
+        }
+
+        @if (node.type !== 'ai_code_review' && node.type !== 'rule_engine' && node.type !== 'diff_analyzer') {
+        <p class="generic-note">This node uses default parameters for MVP. Custom controls can be added in later phases.
+        </p>
+        }
+    </div>
+
+    <footer>
+        <button type="button" class="danger" (click)="removeNode.emit(node.id)">Delete Node</button>
+    </footer>
+    }
+</aside>

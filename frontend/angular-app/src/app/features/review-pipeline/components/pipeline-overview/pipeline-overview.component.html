@@ -1,0 +1,52 @@
+<section class="overview-grid">
+    <article>
+        <p class="label">Execution ID</p>
+        <p class="value mono">{{ execution.executionId ?? '—' }}</p>
+    </article>
+    <article>
+        <p class="label">Start Time</p>
+        <p class="value">{{ execution.startedAt ? (execution.startedAt | date : 'yyyy-MM-dd HH:mm:ss') : '—' }}</p>
+    </article>
+    <article>
+        <p class="label">Duration</p>
+        <p class="value">{{ execution.durationMs ? (execution.durationMs / 1000).toFixed(2) + 's' : '—' }}</p>
+    </article>
+    <article>
+        <p class="label">Current Node</p>
+        <p class="value">{{ currentNodeName() }}</p>
+    </article>
+    <article>
+        <p class="label">Status</p>
+        <p class="value" [class.status-success]="execution.status === 'success'"
+            [class.status-failed]="execution.status === 'failed'"
+            [class.status-running]="execution.status === 'running'">
+            {{ execution.status | uppercase }}
+        </p>
+    </article>
+    <article>
+        <p class="label">Token Usage</p>
+        <p class="value mono">{{ execution.tokenUsage }}</p>
+    </article>
+</section>
+
+@if (execution.errorMessage) {
+<p class="error">{{ execution.errorMessage }}</p>
+}
+
+<section class="history">
+    <h4>Execution History</h4>
+    @if (runHistory.length === 0) {
+    <p class="empty">No completed runs yet.</p>
+    } @else {
+    <ul>
+        @for (run of runHistory; track trackByRun(run)) {
+        <li>
+            <span class="mono">{{ run.id }}</span>
+            <span>{{ run.startedAt | date : 'MM/dd HH:mm:ss' }}</span>
+            <span>{{ (run.durationMs / 1000).toFixed(2) }}s</span>
+            <span [class.ok]="run.status === 'success'" [class.bad]="run.status === 'failed'">{{ run.status }}</span>
+        </li>
+        }
+    </ul>
+    }
+</section>

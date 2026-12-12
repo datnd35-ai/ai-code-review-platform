@@ -1,0 +1,31 @@
+<section class="canvas-shell">
+    <div class="canvas-hint-row">
+        @if (connectingFromNodeId) {
+        <p class="hint">{{ connectionHint() }}</p>
+        } @else {
+        <p class="hint neutral">Tip: drag nodes, click output then input handle to connect.</p>
+        }
+    </div>
+
+    <div class="canvas-surface" (pointerdown)="onSurfacePointerDown($event)">
+        <div class="canvas-world" [style.transform]="worldTransform()" [style.width.px]="canvasSize().width"
+            [style.height.px]="canvasSize().height">
+            <svg class="edges" [attr.viewBox]="'0 0 ' + canvasSize().width + ' ' + canvasSize().height"
+                [attr.width]="canvasSize().width" [attr.height]="canvasSize().height" preserveAspectRatio="none">
+                @for (edge of edges; track trackByEdge(edge)) {
+                <path [attr.d]="buildEdgePath(edge)" />
+                }
+            </svg>
+
+            @for (node of nodes; track trackByNode(node)) {
+            <div class="node-wrap" [style.left.px]="node.x" [style.top.px]="node.y">
+                <app-pipeline-node [node]="node" [selected]="node.id === selectedNodeId"
+                    (nodeSelect)="nodeSelect.emit($event)" (nodeDelete)="nodeDelete.emit($event)"
+                    (startConnection)="startConnection.emit($event)"
+                    (completeConnection)="completeConnection.emit($event)"
+                    (dragStart)="onNodeDragStart($event, node.id)" />
+            </div>
+            }
+        </div>
+    </div>
+</section>

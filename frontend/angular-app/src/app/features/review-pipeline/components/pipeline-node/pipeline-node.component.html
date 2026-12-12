@@ -1,0 +1,20 @@
+<article class="pipeline-node" [class.selected]="selected" [class.running]="node.status === 'running'"
+    [class.success]="node.status === 'success'" [class.failed]="node.status === 'failed'" (click)="onSelect()">
+    <button type="button" class="in-handle" title="Connect input" (click)="onCompleteConnection($event)"></button>
+    <button type="button" class="out-handle" title="Connect output" (click)="onStartConnection($event)"></button>
+
+    <header class="node-header" (pointerdown)="onDragStart($event)">
+        <p class="category">{{ node.category }}</p>
+        <button type="button" class="delete-btn" title="Delete node" (click)="onDelete($event)">×</button>
+    </header>
+
+    <div class="node-content">
+        <p class="node-name">{{ node.name }}</p>
+        <p class="node-description">{{ node.description }}</p>
+    </div>
+
+    <footer>
+        <span class="status-pill">{{ node.status }}</span>
+        <span class="node-icon" aria-hidden="true">◈</span>
+    </footer>
+</article>
