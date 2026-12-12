@@ -26,9 +26,8 @@ export class RepositoryConnectDialogComponent {
         const keyword = this.query().trim().toLowerCase();
         const accountId = this.accountId();
 
-        const account = this.accounts.find((item) => item.id === accountId);
-        const byAccount = account
-            ? this.repositories.filter((repository) => repository.owner === account.username)
+        const byAccount = accountId
+            ? this.repositories.filter((repository) => repository.accountId === accountId)
             : this.repositories;
 
         if (!keyword) {

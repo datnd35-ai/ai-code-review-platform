@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PullRequestItem } from '../../models/pull-request.model';
 import { PullRequestDataService } from '../../services/pull-request-data.service';
@@ -11,15 +11,18 @@ import { PullRequestDataService } from '../../services/pull-request-data.service
     styleUrl: './pull-requests-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PullRequestsPageComponent {
+export class PullRequestsPageComponent implements OnInit {
     private readonly pullRequestDataService = inject(PullRequestDataService);
 
     readonly pullRequests = this.pullRequestDataService.pullRequests;
 
     readonly query = signal<string>('');
-    readonly syncing = signal<boolean>(false);
     readonly lastSyncedAt = signal<Date>(new Date());
-    readonly expandedIds = signal<number[]>([]);
+    readonly expandedIds = signal<string[]>([]);
+
+    readonly loading = this.pullRequestDataService.loading;
+    readonly error = this.pullRequestDataService.error;
+    readonly syncing = computed<boolean>(() => this.loading());
 
     readonly statusFilter = signal<'ALL' | PullRequestItem['state']>('OPEN');
     readonly authorFilter = signal<string>('ALL');
@@ -85,24 +88,25 @@ export class PullRequestsPageComponent {
 
     readonly lastUpdatedLabel = computed<string>(() => this.getRelativeTime(this.lastSyncedAt()));
 
-    syncData(): void {
-        this.syncing.set(true);
-
-        setTimeout(() => {
-            this.lastSyncedAt.set(new Date());
-            this.syncing.set(false);
-        }, 500);
+    async ngOnInit(): Promise<void> {
+        await this.syncData();
     }
 
-    isExpanded(id: number): boolean {
+    async syncData(): Promise<void> {
+        await this.pullRequestDataService.syncFromBackend();
+        await this.pullRequestDataService.loadFromBackend();
+        this.lastSyncedAt.set(new Date());
+    }
+
+    isExpanded(id: string): boolean {
         return this.expandedIds().includes(id);
     }
 
-    toggleExpanded(id: number): void {
+    toggleExpanded(id: string): void {
         const expandedIds = this.expandedIds();
 
         if (expandedIds.includes(id)) {
-            this.expandedIds.set(expandedIds.filter((item: number) => item !== id));
+            this.expandedIds.set(expandedIds.filter((item: string) => item !== id));
             return;
         }
 

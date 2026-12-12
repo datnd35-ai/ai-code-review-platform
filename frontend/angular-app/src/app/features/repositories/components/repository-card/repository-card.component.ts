@@ -14,7 +14,7 @@ import { Repository } from '../../models/repository.model';
 export class RepositoryCardComponent {
     @Input({ required: true }) repository!: Repository;
 
-    @Output() readonly viewDetails = new EventEmitter<number>();
-    @Output() readonly openSettings = new EventEmitter<number>();
-    @Output() readonly disconnect = new EventEmitter<number>();
+    @Output() readonly viewDetails = new EventEmitter<string>();
+    @Output() readonly openSettings = new EventEmitter<string>();
+    @Output() readonly disconnect = new EventEmitter<string>();
 }

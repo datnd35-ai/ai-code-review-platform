@@ -1,7 +1,7 @@
-export type PullRequestState = 'OPEN' | 'MERGED' | 'DRAFT';
+export type PullRequestState = 'OPEN' | 'CLOSED' | 'MERGED';
 
 export interface PullRequestItem {
-    id: number;
+    id: string;
     number: number;
     title: string;
     repository: string;

@@ -9,6 +9,7 @@ from app.database.base import Base
 from app.models.common import TimestampMixin, UUIDPrimaryKeyMixin
 
 if TYPE_CHECKING:
+    from app.models.github_import_option import GitHubImportOption
     from app.models.user import User
 
 
@@ -34,3 +35,7 @@ class GitHubAccount(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     access_token_encrypted: Mapped[str | None] = mapped_column(String(2048), nullable=True)
 
     user: Mapped["User"] = relationship(back_populates="github_accounts")
+    import_options: Mapped[list["GitHubImportOption"]] = relationship(
+        back_populates="github_account",
+        cascade="all,delete-orphan",
+    )

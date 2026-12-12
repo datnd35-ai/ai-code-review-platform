@@ -7,6 +7,7 @@ from app.database.base import Base
 REQUIRED_TABLES = {
     "users",
     "github_accounts",
+    "github_import_options",
     "repositories",
     "pull_requests",
     "code_reviews",

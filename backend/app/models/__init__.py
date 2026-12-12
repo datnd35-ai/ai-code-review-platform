@@ -2,6 +2,7 @@
 
 from app.models.code_review import CodeReview
 from app.models.github_account import GitHubAccount
+from app.models.github_import_option import GitHubImportOption
 from app.models.pull_request import PullRequest
 from app.models.repository import Repository
 from app.models.review_comment import ReviewComment
@@ -11,6 +12,7 @@ from app.models.user import User
 __all__ = [
 	"User",
 	"GitHubAccount",
+	"GitHubImportOption",
 	"Repository",
 	"PullRequest",
 	"CodeReview",

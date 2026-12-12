@@ -3,7 +3,7 @@
         <div>
             <p class="kicker">SYSTEM / CODE REVIEWS</p>
             <h1>Code Review Workspace</h1>
-            <p class="summary">Inspect findings, execution pipeline, and validation traces in one technical view.</p>
+            <p class="summary">Inspect findings and review feedback directly on changed code.</p>
         </div>
         <div class="actions">
             <span class="status-pill">Execution pipeline: {{ runningReview() ? 'running' : 'idle' }}</span>
@@ -63,15 +63,21 @@
         </div>
     </section>
 
+    @if (error()) {
+    <section class="error-box">{{ error() }}</section>
+    }
+
     <section class="split">
         <article class="panel">
             <h2>AI Findings</h2>
-            @if (filteredFindings().length === 0) {
+            @if (loading()) {
+            <p class="empty">Loading real findings from backend...</p>
+            } @else if (filteredFindings().length === 0) {
             <p class="empty">No findings match current filters.</p>
             } @else {
             <ul class="findings-list">
                 @for (finding of filteredFindings(); track finding.id) {
-                <li>
+                <li [class.selected]="selectedFindingId() === finding.id" (click)="openFindingDetail(finding)">
                     <div class="finding-main">
                         <p class="finding-title">{{ finding.title }}</p>
                         <p class="finding-meta">{{ finding.repository }} · PR #{{ finding.pullRequestNumber }} · {{
@@ -82,10 +88,8 @@
                         <span class="tag severity" [class.critical]="finding.severity === 'CRITICAL'"
                             [class.warning]="finding.severity === 'WARNING'"
                             [class.suggestion]="finding.severity === 'SUGGESTION'">{{ finding.severity }}</span>
-                        <button type="button" class="tag status" [class.resolved]="finding.status === 'RESOLVED'"
-                            (click)="toggleFindingStatus(finding.id)">
-                            {{ finding.status === 'OPEN' ? 'Mark resolved' : 'Reopen' }}
-                        </button>
+                        <span class="tag status" [class.resolved]="finding.status === 'RESOLVED'">{{ finding.status
+                            }}</span>
                     </div>
                 </li>
                 }
@@ -94,15 +98,60 @@
         </article>
 
         <article class="panel">
-            <h2>Execution Logs</h2>
-            <div class="log-box">
-                @for (line of executionLogs(); track $index) {
-                <p>
-                    <span>{{ line.split(']')[0].replace('[', '') }}</span>
-                    {{ line.split('] ').slice(1).join('] ') }}
-                </p>
-                }
+            <h2>File Change & Comments</h2>
+
+            @if (detailLoading()) {
+            <p class="empty">Loading pull request file change...</p>
+            } @else if (!selectedChangeDetail()) {
+            <p class="empty">Select a finding to inspect diff and review comments.</p>
+            } @else {
+            <p class="change-meta">
+                {{ selectedChangeDetail()!.repositoryFullName }} · PR #{{ selectedChangeDetail()!.pullRequestNumber }}
+            </p>
+
+            @if (selectedDiffRows().length === 0) {
+            <p class="empty">No patch available for this file.</p>
+            } @else {
+            <div class="inline-diff" role="region" aria-label="Pull request file diff with inline comments">
+                <table>
+                    <tbody>
+                        @for (row of selectedDiffRows(); track row.key) {
+                        <tr [class.hunk-row]="row.kind === 'hunk'" [class.added-row]="row.kind === 'added'"
+                            [class.removed-row]="row.kind === 'removed'" [class.context-row]="row.kind === 'context'">
+                            @if (row.kind === 'hunk') {
+                            <td colspan="3" class="hunk-cell">{{ row.content }}</td>
+                            } @else {
+                            <td class="line-number">{{ row.oldLine ?? '' }}</td>
+                            <td class="line-number">{{ row.newLine ?? '' }}</td>
+                            <td class="code-cell">
+                                <code><span class="marker">{{ row.marker }}</span>{{ row.content }}</code></td>
+                            }
+                        </tr>
+
+                        @if (row.comments.length > 0) {
+                        <tr class="comment-row">
+                            <td colspan="3">
+                                <div class="inline-comments">
+                                    @for (comment of row.comments; track comment.id) {
+                                    <article class="inline-comment">
+                                        <p class="comment-meta">
+                                            <strong>{{ comment.author }}</strong>
+                                            <span>line {{ comment.line ?? '-' }} · {{
+                                                formatCommentDate(comment.createdAt) }}</span>
+                                        </p>
+                                        <p class="comment-body">{{ comment.body }}</p>
+                                    </article>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                        }
+                    </tbody>
+                </table>
             </div>
+            }
+            }
         </article>
     </section>
 </section>

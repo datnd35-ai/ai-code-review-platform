@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 import {
     ConnectableRepository,
@@ -9,6 +9,56 @@ import {
     RepositoryVisibility,
 } from '../models/repository.model';
 
+interface RepositoryApiItem {
+    id: string;
+    name: string;
+    full_name: string;
+    description: string;
+    owner: string;
+    avatar_url: string;
+    visibility: string;
+    default_branch: string;
+    pull_request_count: number;
+    review_count: number;
+    last_review_at: string | null;
+    connected_at: string;
+    status: string;
+}
+
+interface RepositoryApiStats {
+    total_repositories: number;
+    active_repositories: number;
+    total_pull_requests: number;
+    total_reviews: number;
+}
+
+interface RepositoryListApiResponse {
+    stats: RepositoryApiStats;
+    items: RepositoryApiItem[];
+}
+
+interface GithubAccountApiItem {
+    id: string;
+    username: string;
+    display_name: string;
+}
+
+interface ConnectableRepositoryApiItem {
+    id: string;
+    name: string;
+    full_name: string;
+    description: string;
+    owner: string;
+    avatar_url: string;
+    visibility: string;
+    default_branch: string;
+    account_id: string;
+}
+
+interface RepositoryBulkConnectApiResponse {
+    connected_count: number;
+}
+
 @Injectable({
     providedIn: 'root',
 })
@@ -17,284 +67,100 @@ export class RepositoryService {
     readonly loading = signal<boolean>(false);
     readonly error = signal<string | null>(null);
 
-    readonly githubAccounts = signal<GithubAccount[]>([
-        { id: 'acc-1', username: 'tyaga001', displayName: 'Tyaga Organization' },
-        { id: 'acc-2', username: 'acme-dev', displayName: 'ACME Engineering' },
-    ]);
+    readonly githubAccounts = signal<GithubAccount[]>([]);
+    readonly connectableRepositories = signal<ConnectableRepository[]>([]);
 
-    private readonly catalog = signal<ConnectableRepository[]>([
-        {
-            id: 'catalog-frontend-angular',
-            name: 'frontend-angular',
-            fullName: 'tyaga001/frontend-angular',
-            description: 'Angular workspace for AI code review dashboard UI.',
-            owner: 'tyaga001',
-            avatarUrl: 'https://avatars.githubusercontent.com/u/583231?v=4',
-            visibility: 'PUBLIC',
-            defaultBranch: 'main',
-        },
-        {
-            id: 'catalog-ecommerce-api',
-            name: 'ecommerce-api',
-            fullName: 'tyaga001/ecommerce-api',
-            description: 'Python FastAPI backend for ecommerce domain services.',
-            owner: 'tyaga001',
-            avatarUrl: 'https://avatars.githubusercontent.com/u/9919?v=4',
-            visibility: 'PRIVATE',
-            defaultBranch: 'main',
-        },
-        {
-            id: 'catalog-ai-agent-platform',
-            name: 'ai-agent-platform',
-            fullName: 'tyaga001/ai-agent-platform',
-            description: 'Reusable multi-agent orchestration platform and tool runtime.',
-            owner: 'tyaga001',
-            avatarUrl: 'https://avatars.githubusercontent.com/u/6154722?v=4',
-            visibility: 'PUBLIC',
-            defaultBranch: 'main',
-        },
-        {
-            id: 'catalog-payment-service',
-            name: 'payment-service',
-            fullName: 'acme-dev/payment-service',
-            description: 'Payment microservice with event-driven settlement workflows.',
-            owner: 'acme-dev',
-            avatarUrl: 'https://avatars.githubusercontent.com/u/69631?v=4',
-            visibility: 'PRIVATE',
-            defaultBranch: 'master',
-        },
-        {
-            id: 'catalog-admin-dashboard',
-            name: 'admin-dashboard',
-            fullName: 'acme-dev/admin-dashboard',
-            description: 'Internal admin dashboard for monitoring platform operations.',
-            owner: 'acme-dev',
-            avatarUrl: 'https://avatars.githubusercontent.com/u/1756963?v=4',
-            visibility: 'PUBLIC',
-            defaultBranch: 'main',
-        },
-        {
-            id: 'catalog-notification-service',
-            name: 'notification-service',
-            fullName: 'acme-dev/notification-service',
-            description: 'Notification service for email, in-app, and webhook events.',
-            owner: 'acme-dev',
-            avatarUrl: 'https://avatars.githubusercontent.com/u/1342004?v=4',
-            visibility: 'PRIVATE',
-            defaultBranch: 'main',
-        },
-        {
-            id: 'catalog-data-pipeline',
-            name: 'data-pipeline',
-            fullName: 'acme-dev/data-pipeline',
-            description: 'Batch data pipelines for analytics and reporting workloads.',
-            owner: 'acme-dev',
-            avatarUrl: 'https://avatars.githubusercontent.com/u/6154722?v=4',
-            visibility: 'PRIVATE',
-            defaultBranch: 'main',
-        },
-        {
-            id: 'catalog-iac-terraform',
-            name: 'iac-terraform',
-            fullName: 'tyaga001/iac-terraform',
-            description: 'Infrastructure provisioning with Terraform modules.',
-            owner: 'tyaga001',
-            avatarUrl: 'https://avatars.githubusercontent.com/u/69631?v=4',
-            visibility: 'PUBLIC',
-            defaultBranch: 'main',
-        },
-    ]);
-
-    readonly stats = computed<RepositoryStats>(() => {
-        const repositories = this.repositories();
-        const activeRepositories = repositories.filter((repository: Repository) => repository.status === 'ACTIVE').length;
-
-        return {
-            totalRepositories: repositories.length,
-            activeRepositories,
-            totalPullRequests: repositories.reduce(
-                (total: number, repository: Repository) => total + repository.pullRequestCount,
-                0,
-            ),
-            totalReviews: repositories.reduce(
-                (total: number, repository: Repository) => total + repository.reviewCount,
-                0,
-            ),
-        };
+    readonly stats = signal<RepositoryStats>({
+        totalRepositories: 0,
+        activeRepositories: 0,
+        totalPullRequests: 0,
+        totalReviews: 0,
     });
 
-    readonly connectableRepositories = computed<ConnectableRepository[]>(() => {
-        const connectedFullNames = new Set(this.repositories().map((repository: Repository) => repository.fullName));
-        return this.catalog().filter(
-            (repository: ConnectableRepository) => !connectedFullNames.has(repository.fullName),
-        );
-    });
-
-    loadMockData(): void {
-        if (this.repositories().length > 0) {
+    async loadMockData(): Promise<void> {
+        if (this.repositories().length > 0 && !this.error()) {
             return;
         }
 
         this.loading.set(true);
         this.error.set(null);
 
-        window.setTimeout(() => {
-            try {
-                this.repositories.set([
-                    {
-                        id: 1,
-                        name: 'frontend-angular',
-                        fullName: 'tyaga001/frontend-angular',
-                        description: 'Angular workspace for AI code review dashboard UI.',
-                        owner: 'tyaga001',
-                        avatarUrl: 'https://avatars.githubusercontent.com/u/583231?v=4',
-                        visibility: 'PUBLIC',
-                        defaultBranch: 'main',
-                        pullRequestCount: 34,
-                        reviewCount: 91,
-                        lastReviewAt: '2026-12-10T09:30:00Z',
-                        connectedAt: '2026-10-12T08:20:00Z',
-                        status: 'ACTIVE',
-                    },
-                    {
-                        id: 2,
-                        name: 'ecommerce-api',
-                        fullName: 'tyaga001/ecommerce-api',
-                        description: 'Python FastAPI backend for ecommerce domain services.',
-                        owner: 'tyaga001',
-                        avatarUrl: 'https://avatars.githubusercontent.com/u/9919?v=4',
-                        visibility: 'PRIVATE',
-                        defaultBranch: 'main',
-                        pullRequestCount: 27,
-                        reviewCount: 74,
-                        lastReviewAt: '2026-12-09T14:12:00Z',
-                        connectedAt: '2026-10-20T13:15:00Z',
-                        status: 'ACTIVE',
-                    },
-                    {
-                        id: 3,
-                        name: 'ai-agent-platform',
-                        fullName: 'tyaga001/ai-agent-platform',
-                        description: 'Reusable multi-agent orchestration platform and tool runtime.',
-                        owner: 'tyaga001',
-                        avatarUrl: 'https://avatars.githubusercontent.com/u/6154722?v=4',
-                        visibility: 'PUBLIC',
-                        defaultBranch: 'main',
-                        pullRequestCount: 19,
-                        reviewCount: 48,
-                        lastReviewAt: '2026-12-08T17:45:00Z',
-                        connectedAt: '2026-11-02T10:00:00Z',
-                        status: 'INACTIVE',
-                    },
-                    {
-                        id: 4,
-                        name: 'payment-service',
-                        fullName: 'acme-dev/payment-service',
-                        description: 'Payment microservice with event-driven settlement workflows.',
-                        owner: 'acme-dev',
-                        avatarUrl: 'https://avatars.githubusercontent.com/u/69631?v=4',
-                        visibility: 'PRIVATE',
-                        defaultBranch: 'master',
-                        pullRequestCount: 43,
-                        reviewCount: 102,
-                        lastReviewAt: '2026-12-11T03:21:00Z',
-                        connectedAt: '2026-09-11T09:00:00Z',
-                        status: 'ACTIVE',
-                    },
-                    {
-                        id: 5,
-                        name: 'admin-dashboard',
-                        fullName: 'acme-dev/admin-dashboard',
-                        description: 'Internal admin dashboard for monitoring platform operations.',
-                        owner: 'acme-dev',
-                        avatarUrl: 'https://avatars.githubusercontent.com/u/1756963?v=4',
-                        visibility: 'PUBLIC',
-                        defaultBranch: 'main',
-                        pullRequestCount: 11,
-                        reviewCount: 23,
-                        lastReviewAt: '2026-12-05T05:10:00Z',
-                        connectedAt: '2026-08-19T15:40:00Z',
-                        status: 'INACTIVE',
-                    },
-                    {
-                        id: 6,
-                        name: 'notification-service',
-                        fullName: 'acme-dev/notification-service',
-                        description: 'Notification service for email, in-app, and webhook events.',
-                        owner: 'acme-dev',
-                        avatarUrl: 'https://avatars.githubusercontent.com/u/1342004?v=4',
-                        visibility: 'PRIVATE',
-                        defaultBranch: 'main',
-                        pullRequestCount: 31,
-                        reviewCount: 67,
-                        lastReviewAt: null,
-                        connectedAt: '2026-11-15T12:05:00Z',
-                        status: 'ACTIVE',
-                    },
-                ]);
-            } catch {
-                this.error.set('Failed to load repositories. Please try again.');
-            } finally {
-                this.loading.set(false);
-            }
-        }, 500);
+        try {
+            const response = await this.fetchRepositoriesFromBackend();
+            this.repositories.set(response.items.map((item) => this.mapRepositoryItem(item)));
+            this.stats.set(this.mapStats(response.stats));
+            await this.loadConnectableData();
+        } catch {
+            this.error.set('Failed to load repositories from backend. Please try again.');
+        } finally {
+            this.loading.set(false);
+        }
     }
 
-    retryLoad(): void {
+    async retryLoad(): Promise<void> {
         this.repositories.set([]);
-        this.loadMockData();
+        await this.loadMockData();
     }
 
-    connectRepositories(selectedRepositories: ConnectableRepository[]): void {
+    async loadConnectableData(): Promise<void> {
+        try {
+            const [accounts, repositories] = await Promise.all([
+                this.fetchGithubAccountsFromBackend(),
+                this.fetchConnectableRepositoriesFromBackend(),
+            ]);
+
+            this.githubAccounts.set(accounts.map((item) => this.mapGithubAccount(item)));
+            this.connectableRepositories.set(repositories.map((item) => this.mapConnectableRepository(item)));
+        } catch {
+            this.error.set('Failed to load connectable repositories from backend. Please try again.');
+        }
+    }
+
+    async connectRepositories(selectedRepositories: ConnectableRepository[]): Promise<void> {
         if (selectedRepositories.length === 0) {
             return;
         }
 
-        const nextId = this.repositories().reduce(
-            (maxId: number, repository: Repository) => Math.max(maxId, repository.id),
-            0,
-        );
-        const connectedAt = new Date().toISOString();
-
-        const mappedRepositories: Repository[] = selectedRepositories.map((repository, index) => ({
-            id: nextId + index + 1,
-            name: repository.name,
-            fullName: repository.fullName,
-            description: repository.description,
-            owner: repository.owner,
-            avatarUrl: repository.avatarUrl,
-            visibility: repository.visibility,
-            defaultBranch: repository.defaultBranch,
-            pullRequestCount: 0,
-            reviewCount: 0,
-            lastReviewAt: null,
-            connectedAt,
-            status: 'ACTIVE',
-        }));
-
-        this.repositories.update((repositories: Repository[]) => [...mappedRepositories, ...repositories]);
+        try {
+            await this.connectRepositoriesInBackend(selectedRepositories.map((repository) => repository.id));
+            await this.loadMockData();
+        } catch {
+            this.error.set('Failed to connect repositories. Please try again.');
+        }
     }
 
-    disconnectRepository(repositoryId: number): void {
-        this.repositories.update((repositories: Repository[]) =>
-            repositories.filter((repository: Repository) => repository.id !== repositoryId),
-        );
+    async disconnectRepository(repositoryId: string): Promise<void> {
+        try {
+            await this.disconnectRepositoryInBackend(repositoryId);
+            this.repositories.update((repositories: Repository[]) =>
+                repositories.filter((repository: Repository) => repository.id !== repositoryId),
+            );
+            this.recomputeStatsFromSignal();
+        } catch {
+            this.error.set('Failed to disconnect repository. Please try again.');
+        }
     }
 
-    setRepositoryStatus(repositoryId: number, status: RepositoryStatus): void {
-        this.repositories.update((repositories: Repository[]) =>
-            repositories.map((repository: Repository) =>
-                repository.id === repositoryId
-                    ? {
-                        ...repository,
-                        status,
-                    }
-                    : repository,
-            ),
-        );
+    async setRepositoryStatus(repositoryId: string, status: RepositoryStatus): Promise<void> {
+        try {
+            await this.updateRepositoryStatusInBackend(repositoryId, status);
+            this.repositories.update((repositories: Repository[]) =>
+                repositories.map((repository: Repository) =>
+                    repository.id === repositoryId
+                        ? {
+                            ...repository,
+                            status,
+                        }
+                        : repository,
+                ),
+            );
+            this.recomputeStatsFromSignal();
+        } catch {
+            this.error.set('Failed to update repository status. Please try again.');
+        }
     }
 
-    getRepositoryById(repositoryId: number): Repository | undefined {
+    getRepositoryById(repositoryId: string): Repository | undefined {
         return this.repositories().find((repository: Repository) => repository.id === repositoryId);
     }
 
@@ -312,5 +178,160 @@ export class RepositoryService {
         }
 
         return repositories.filter((repository) => repository.status === status);
+    }
+
+    private async fetchRepositoriesFromBackend(): Promise<RepositoryListApiResponse> {
+        const backendApiUrl = this.resolveBackendApiUrl('/api/v1/repositories');
+        const response = await fetch(backendApiUrl);
+
+        if (!response.ok) {
+            throw new Error(`Failed to load repositories: ${response.status}`);
+        }
+
+        return (await response.json()) as RepositoryListApiResponse;
+    }
+
+    private async fetchGithubAccountsFromBackend(): Promise<GithubAccountApiItem[]> {
+        const backendApiUrl = this.resolveBackendApiUrl('/api/v1/repositories/github-accounts');
+        const response = await fetch(backendApiUrl);
+
+        if (!response.ok) {
+            throw new Error(`Failed to load github accounts: ${response.status}`);
+        }
+
+        return (await response.json()) as GithubAccountApiItem[];
+    }
+
+    private async fetchConnectableRepositoriesFromBackend(): Promise<ConnectableRepositoryApiItem[]> {
+        const backendApiUrl = this.resolveBackendApiUrl('/api/v1/repositories/connectable');
+        const response = await fetch(backendApiUrl);
+
+        if (!response.ok) {
+            throw new Error(`Failed to load connectable repositories: ${response.status}`);
+        }
+
+        return (await response.json()) as ConnectableRepositoryApiItem[];
+    }
+
+    private async connectRepositoriesInBackend(repositoryIds: string[]): Promise<void> {
+        const backendApiUrl = this.resolveBackendApiUrl('/api/v1/repositories/connect');
+        const response = await fetch(backendApiUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ repository_ids: repositoryIds }),
+        });
+
+        if (!response.ok) {
+            throw new Error(`Failed to connect repositories: ${response.status}`);
+        }
+
+        await response.json() as RepositoryBulkConnectApiResponse;
+    }
+
+    private async updateRepositoryStatusInBackend(repositoryId: string, status: RepositoryStatus): Promise<void> {
+        const backendApiUrl = this.resolveBackendApiUrl(`/api/v1/repositories/${repositoryId}/status`);
+        const response = await fetch(backendApiUrl, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ status }),
+        });
+
+        if (!response.ok) {
+            throw new Error(`Failed to update repository status: ${response.status}`);
+        }
+    }
+
+    private async disconnectRepositoryInBackend(repositoryId: string): Promise<void> {
+        const backendApiUrl = this.resolveBackendApiUrl(`/api/v1/repositories/${repositoryId}`);
+        const response = await fetch(backendApiUrl, {
+            method: 'DELETE',
+        });
+
+        if (!response.ok && response.status !== 204) {
+            throw new Error(`Failed to disconnect repository: ${response.status}`);
+        }
+    }
+
+    private mapRepositoryItem(item: RepositoryApiItem): Repository {
+        return {
+            id: item.id,
+            name: item.name,
+            fullName: item.full_name,
+            description: item.description,
+            owner: item.owner,
+            avatarUrl: item.avatar_url,
+            visibility: item.visibility.toUpperCase() === 'PUBLIC' ? 'PUBLIC' : 'PRIVATE',
+            defaultBranch: item.default_branch,
+            pullRequestCount: item.pull_request_count,
+            reviewCount: item.review_count,
+            lastReviewAt: item.last_review_at,
+            connectedAt: item.connected_at,
+            status: item.status.toUpperCase() === 'ACTIVE' ? 'ACTIVE' : 'INACTIVE',
+        };
+    }
+
+    private mapGithubAccount(item: GithubAccountApiItem): GithubAccount {
+        return {
+            id: item.id,
+            username: item.username,
+            displayName: item.display_name,
+        };
+    }
+
+    private mapConnectableRepository(item: ConnectableRepositoryApiItem): ConnectableRepository {
+        return {
+            id: item.id,
+            name: item.name,
+            fullName: item.full_name,
+            description: item.description,
+            owner: item.owner,
+            avatarUrl: item.avatar_url,
+            visibility: item.visibility.toUpperCase() === 'PUBLIC' ? 'PUBLIC' : 'PRIVATE',
+            defaultBranch: item.default_branch,
+            accountId: item.account_id,
+        };
+    }
+
+    private mapStats(stats: RepositoryApiStats): RepositoryStats {
+        return {
+            totalRepositories: stats.total_repositories,
+            activeRepositories: stats.active_repositories,
+            totalPullRequests: stats.total_pull_requests,
+            totalReviews: stats.total_reviews,
+        };
+    }
+
+    private recomputeStatsFromSignal(): void {
+        const repositories = this.repositories();
+        const activeRepositories = repositories.filter((repository: Repository) => repository.status === 'ACTIVE').length;
+
+        this.stats.set({
+            totalRepositories: repositories.length,
+            activeRepositories,
+            totalPullRequests: repositories.reduce(
+                (total: number, repository: Repository) => total + repository.pullRequestCount,
+                0,
+            ),
+            totalReviews: repositories.reduce(
+                (total: number, repository: Repository) => total + repository.reviewCount,
+                0,
+            ),
+        });
+    }
+
+    private resolveBackendApiUrl(path: string): string {
+        const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+
+        if (typeof window !== 'undefined' && window.location.port === '4200') {
+            const protocol = window.location.protocol;
+            const hostname = window.location.hostname;
+            return `${protocol}//${hostname}:8000${normalizedPath}`;
+        }
+
+        return normalizedPath;
     }
 }

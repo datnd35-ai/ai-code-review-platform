@@ -19,11 +19,13 @@
                 Step 1 / Authenticate
             </button>
             <button type="button" class="tab-button" role="tab" [attr.aria-selected]="activeStep() === 2"
-                [class.active]="activeStep() === 2" (click)="goToStep(2)">
+                [class.active]="activeStep() === 2" [disabled]="!canAccessStep2()" [class.disabled]="!canAccessStep2()"
+                [attr.aria-disabled]="!canAccessStep2()" (click)="goToStep(2)">
                 Step 2 / Repositories
             </button>
             <button type="button" class="tab-button" role="tab" [attr.aria-selected]="activeStep() === 3"
-                [class.active]="activeStep() === 3" (click)="goToStep(3)">
+                [class.active]="activeStep() === 3" [disabled]="!canAccessStep3()" [class.disabled]="!canAccessStep3()"
+                [attr.aria-disabled]="!canAccessStep3()" (click)="goToStep(3)">
                 Step 3 / Import Rules
             </button>
         </div>
@@ -34,16 +36,26 @@
 
             <div class="form-grid single">
                 <label>
-                    GitHub API URL <span>*</span>
-                    <input type="text" value="https://api.github.com" placeholder="https://api.github.com" />
+                    <span class="field-label">GitHub API URL <span class="required">*</span></span>
+                    <input type="text" [value]="githubApiUrl()" placeholder="https://api.github.com"
+                        (input)="onApiUrlInput($any($event.target).value)"
+                        [class.input-invalid]="!!step1ApiUrlError()" />
                     <small>Specify GitHub API URL, for instance <code>https://api.github.com</code></small>
+                    @if (step1ApiUrlError()) {
+                    <small class="error">{{ step1ApiUrlError() }}</small>
+                    }
                 </label>
 
                 <label>
-                    GitHub Personal Access Token <span>*</span>
-                    <input type="password" value="ghp_xxxxxxxx" />
-                    <small class="error">Token requires scopes: <strong>repo</strong> and
+                    <span class="field-label">GitHub Personal Access Token <span class="required">*</span></span>
+                    <input type="password" [value]="githubPersonalAccessToken()"
+                        (input)="onTokenInput($any($event.target).value)" [class.input-invalid]="!!step1TokenError()"
+                        placeholder="ghp_xxxxxxxx" />
+                    <small>Token requires scopes: <strong>repo</strong> and
                         <strong>read:org</strong>.</small>
+                    @if (step1TokenError()) {
+                    <small class="error">{{ step1TokenError() }}</small>
+                    }
                 </label>
             </div>
         </section>
@@ -55,10 +67,11 @@
 
             <div class="form-grid single">
                 <label>
-                    GitHub Organization
-                    <select>
+                    <span class="field-label">GitHub Organization</span>
+                    <select [value]="selectedOrganization()" (change)="onOrganizationChange($any($event.target).value)"
+                        [disabled]="isLoadingStep2Data()">
                         <option value="">Choose organization</option>
-                        @for (organization of githubOrganizations; track organization) {
+                        @for (organization of githubOrganizations(); track organization) {
                         <option [value]="organization">{{ organization }}</option>
                         }
                     </select>
@@ -66,8 +79,9 @@
                 </label>
 
                 <label>
-                    Parent project
-                    <select>
+                    <span class="field-label">Parent project</span>
+                    <select [value]="selectedParentProject()"
+                        (change)="selectedParentProject.set($any($event.target).value)">
                         <option value="">Choose parent project</option>
                         @for (project of parentProjects; track project) {
                         <option [value]="project">{{ project }}</option>
@@ -82,21 +96,30 @@
                         <small>Enable to skip manual repository selection.</small>
                     </div>
                     <button type="button" class="switch" [class.active]="importAllRepositories()"
-                        (click)="importAllRepositories.set(!importAllRepositories())"
-                        [attr.aria-pressed]="importAllRepositories()">
+                        (click)="onToggleImportAllRepositories()" [attr.aria-pressed]="importAllRepositories()">
                         <span></span>
                     </button>
                 </div>
 
                 @if (!importAllRepositories()) {
                 <label>
-                    GitHub repositories to import <span>*</span>
-                    <select>
+                    <span class="field-label">GitHub repositories to import <span class="required">*</span></span>
+                    <select [value]="selectedRepository()" (change)="onRepositorySelection($any($event.target).value)"
+                        [class.input-invalid]="!!step2RepositoryError()" [disabled]="isLoadingRepositories()">
                         <option value="">Choose repositories...</option>
-                        <option value="ai-code-review-platform">ai-code-review-platform</option>
-                        <option value="ai-agent-engine">ai-agent-engine</option>
-                        <option value="frontend-ui-kit">frontend-ui-kit</option>
+                        @for (repository of availableRepositories(); track repository) {
+                        <option [value]="repository">{{ repository }}</option>
+                        }
                     </select>
+                    @if (isLoadingStep2Data() || isLoadingRepositories()) {
+                    <small>Loading repositories...</small>
+                    }
+                    @if (step2LoadError()) {
+                    <small class="error">{{ step2LoadError() }}</small>
+                    }
+                    @if (step2RepositoryError()) {
+                    <small class="error">{{ step2RepositoryError() }}</small>
+                    }
                 </label>
                 }
             </div>
@@ -109,8 +132,10 @@
 
             <div class="form-grid double">
                 <label>
-                    Public roles
-                    <input type="text" placeholder="Not specified" />
+                    <span class="field-label">Public roles</span>
+                    <input type="text" [value]="publicRoles()" (input)="onPublicRolesInput($any($event.target).value)"
+                        placeholder="dev, qa, manager" />
+                    <small>Comma-separated OneDev roles for imported objects visibility.</small>
                 </label>
 
                 <div class="toggle-row compact">
@@ -118,60 +143,91 @@
                         <p class="toggle-title">Import issues</p>
                     </div>
                     <button type="button" class="switch" [class.active]="importIssues()"
-                        (click)="importIssues.set(!importIssues())" [attr.aria-pressed]="importIssues()">
+                        (click)="onImportIssuesToggle()" [attr.aria-pressed]="importIssues()">
                         <span></span>
                     </button>
                 </div>
 
                 <label>
-                    Closed issue state <span>*</span>
-                    <select>
+                    <span class="field-label">Closed issue state <span class="required">*</span></span>
+                    <select [value]="selectedClosedIssueState()"
+                        (change)="onClosedIssueStateChange($any($event.target).value)"
+                        [class.input-invalid]="!!step3ClosedIssueStateError()" [disabled]="!importIssues()">
                         <option value="">Choose state...</option>
                         @for (state of issueStates; track state) {
                         <option [value]="state">{{ state }}</option>
                         }
                     </select>
+                    @if (step3ClosedIssueStateError()) {
+                    <small class="error">{{ step3ClosedIssueStateError() }}</small>
+                    }
                 </label>
 
                 <label>
-                    Assignees issue field <span>*</span>
-                    <select>
+                    <span class="field-label">Assignees issue field <span class="required">*</span></span>
+                    <select [value]="selectedAssigneeField()"
+                        (change)="onAssigneeFieldChange($any($event.target).value)"
+                        [class.input-invalid]="!!step3AssigneeFieldError()" [disabled]="!importIssues()">
                         <option value="">Choose field...</option>
                         @for (field of assigneeFields; track field) {
                         <option [value]="field">{{ field }}</option>
                         }
                     </select>
+                    @if (step3AssigneeFieldError()) {
+                    <small class="error">{{ step3AssigneeFieldError() }}</small>
+                    }
                 </label>
             </div>
 
+            @if (!importIssues()) {
+            <small>Issue import is disabled. State/assignee/mapping rules are ignored when saving.</small>
+            }
+
             <div class="mapping-panel">
                 <div class="mapping-head">
-                    <p>GitHub Issue Label <span>*</span></p>
+                    <p>GitHub Issue Label <span class="required">*</span></p>
                     <p>Project Issue Field</p>
                 </div>
 
-                @for (row of labelMappings; track row.label; let i = $index) {
+                @for (row of labelMappings(); track row.label; let i = $index) {
                 <div class="mapping-row">
                     <input type="text" [value]="row.label" readonly />
-                    <select (change)="updateLabelMapping(i, $any($event.target).value)">
+                    <select [value]="row.target" (change)="updateLabelMapping(i, $any($event.target).value)"
+                        [disabled]="!importIssues()">
                         <option value="">Choose...</option>
                         @for (field of oneDevIssueFields; track field) {
                         <option [value]="field">{{ field }}</option>
                         }
                     </select>
-                    <button type="button" class="icon-btn" aria-label="Remove mapping">🗑</button>
+                    <button type="button" class="icon-btn" aria-label="Clear mapping" [disabled]="!importIssues()"
+                        (click)="clearLabelMapping(i)">🗑</button>
                 </div>
+                }
+
+                @if (labelMappings().length === 0) {
+                <small>No mapping rows left. Reset defaults to continue.</small>
+                }
+
+                <div class="mapping-actions">
+                    <button type="button" class="ghost-inline" (click)="resetDefaultLabelMappings()">Reset default
+                        labels</button>
+                </div>
+
+                @if (step3LabelMappingError()) {
+                <small class="error">{{ step3LabelMappingError() }}</small>
                 }
             </div>
         </section>
         }
 
         <div class="wizard-footer">
-            <button type="button" class="ghost" [disabled]="activeStep() === 1"
+            <button type="button" class="ghost" [disabled]="activeStep() === 1 || isCheckingToken()"
                 (click)="previousStep()">Previous</button>
-            @if (activeStep() < 3) { <button type="button" class="primary" (click)="nextStep()">Next</button>
+            @if (activeStep() < 3) { <button type="button" class="primary" [disabled]="isCheckingToken()"
+                (click)="nextStep()">{{ isCheckingToken() ? 'Checking...' : 'Next' }}</button>
                 } @else {
-                <button type="button" class="primary" (click)="saveOptions()">Save options</button>
+                <button type="button" class="primary" [disabled]="isSavingOptions()" (click)="saveOptions()">{{
+                    isSavingOptions() ? 'Saving...' : 'Save options' }}</button>
                 }
         </div>
     </section>

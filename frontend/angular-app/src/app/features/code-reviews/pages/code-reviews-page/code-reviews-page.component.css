@@ -154,6 +154,15 @@ select {
   gap: 0.55rem;
 }
 
+.error-box {
+  border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent);
+  background: color-mix(in srgb, var(--bad) 8%, var(--surface-paper));
+  color: var(--bad);
+  border-radius: 6px;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.82rem;
+}
+
 .panel {
   border: none;
   background: var(--surface-raised);
@@ -192,6 +201,12 @@ h2 {
   justify-content: space-between;
   align-items: flex-start;
   gap: 0.6rem;
+  cursor: pointer;
+}
+
+.findings-list li.selected {
+  outline: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--surface-paper) 58%, var(--accent));
 }
 
 .finding-main {
@@ -254,28 +269,118 @@ h2 {
   color: var(--text-faint);
 }
 
-.log-box {
-  margin-top: 0.55rem;
-  border: none;
+.change-meta {
+  margin: 0.55rem 0 0;
+  color: var(--text-faint);
+  font-size: 0.75rem;
+}
+
+.inline-diff {
+  margin-top: 0.6rem;
+  border: 1px solid var(--border-subtle);
   border-radius: 6px;
-  padding: 0.5rem;
-  background: color-mix(in srgb, var(--surface-raised) 70%, var(--surface-paper));
+  background: var(--surface-paper);
+  overflow: auto;
 }
 
-.log-box p {
-  margin: 0;
-  padding: 0.2rem 0;
-  color: var(--text-muted);
-  font-size: 0.82rem;
-}
-
-.log-box span {
+.inline-diff table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--accent-fg);
-  margin-right: 0.35rem;
+}
+
+.inline-diff tr {
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 40%, transparent);
+}
+
+.line-number {
+  width: 44px;
+  padding: 0.25rem 0.45rem;
+  text-align: right;
+  color: var(--text-faint);
+  background: color-mix(in srgb, var(--surface-raised) 65%, var(--surface-paper));
+  border-right: 1px solid color-mix(in srgb, var(--rule) 40%, transparent);
+  user-select: none;
+}
+
+.code-cell {
+  padding: 0.25rem 0.55rem;
+  white-space: pre;
+  overflow: auto;
+}
+
+.code-cell code {
+  display: block;
+  color: var(--text-ink);
+}
+
+.marker {
+  display: inline-block;
+  width: 0.85rem;
+  color: var(--text-faint);
+}
+
+.added-row .code-cell {
+  background: color-mix(in srgb, var(--ok) 13%, var(--surface-paper));
+}
+
+.added-row .marker {
+  color: var(--ok);
+}
+
+.removed-row .code-cell {
+  background: color-mix(in srgb, var(--bad) 13%, var(--surface-paper));
+}
+
+.removed-row .marker {
+  color: var(--bad);
+}
+
+.context-row .code-cell {
+  background: var(--surface-paper);
+}
+
+.hunk-row .hunk-cell {
+  padding: 0.35rem 0.55rem;
+  color: var(--text-faint);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-paper));
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.comment-row td {
+  padding: 0.45rem 0.55rem 0.5rem;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-paper));
+}
+
+.inline-comments {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.inline-comment {
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--rule));
+  border-radius: 6px;
+  background: var(--surface-paper);
+  padding: 0.4rem 0.5rem;
+}
+
+.comment-meta {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.comment-body {
+  margin: 0.25rem 0 0;
+  color: var(--text-ink);
+  font-size: 0.8rem;
+  line-height: 1.4;
 }
 
 @media (max-width: 980px) {

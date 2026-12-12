@@ -41,7 +41,11 @@ class PullRequest(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     title: Mapped[str] = mapped_column(String(500), nullable=False)
     author_username: Mapped[str] = mapped_column(String(120), nullable=False)
     state: Mapped[PullRequestState] = mapped_column(
-        Enum(PullRequestState, name="pull_request_state"),
+        Enum(
+            PullRequestState,
+            name="pull_request_state",
+            values_callable=lambda enum_class: [member.value for member in enum_class],
+        ),
         default=PullRequestState.OPEN,
         nullable=False,
     )

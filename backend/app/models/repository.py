@@ -32,6 +32,11 @@ class Repository(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     provider: Mapped[str] = mapped_column(String(50), default="github", nullable=False)
     external_id: Mapped[str] = mapped_column(String(120), nullable=False)
     full_name: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    description: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    owner_username: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    owner_avatar_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    html_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    is_private: Mapped[bool] = mapped_column(default=True, nullable=False)
     default_branch: Mapped[str] = mapped_column(String(255), default="main", nullable=False)
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
 

@@ -108,7 +108,7 @@ export class RepositoriesPageComponent {
     });
 
     constructor() {
-        this.repositoryService.loadMockData();
+        void this.repositoryService.loadMockData();
     }
 
     onSearchQueryChange(value: string): void {
@@ -135,7 +135,8 @@ export class RepositoriesPageComponent {
         this.page.set(nextPage);
     }
 
-    openConnectDialog(): void {
+    async openConnectDialog(): Promise<void> {
+        await this.repositoryService.loadConnectableData();
         this.isConnectDialogOpen.set(true);
     }
 
@@ -143,27 +144,27 @@ export class RepositoriesPageComponent {
         this.isConnectDialogOpen.set(false);
     }
 
-    connectRepositories(selected: ConnectableRepository[]): void {
-        this.repositoryService.connectRepositories(selected);
+    async connectRepositories(selected: ConnectableRepository[]): Promise<void> {
+        await this.repositoryService.connectRepositories(selected);
         this.isConnectDialogOpen.set(false);
         this.page.set(1);
     }
 
-    viewDetails(repositoryId: number): void {
+    viewDetails(repositoryId: string): void {
         this.router.navigate(['/repositories', repositoryId]);
     }
 
-    openSettings(repositoryId: number): void {
+    async openSettings(repositoryId: string): Promise<void> {
         const repository = this.repositoryService.getRepositoryById(repositoryId);
         if (!repository) {
             return;
         }
 
         const toggledStatus: RepositoryStatus = repository.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
-        this.repositoryService.setRepositoryStatus(repositoryId, toggledStatus);
+        await this.repositoryService.setRepositoryStatus(repositoryId, toggledStatus);
     }
 
-    requestDisconnect(repositoryId: number): void {
+    requestDisconnect(repositoryId: string): void {
         const repository = this.repositoryService.getRepositoryById(repositoryId);
         if (!repository) {
             return;
@@ -176,13 +177,13 @@ export class RepositoriesPageComponent {
         this.repositoryToDisconnect.set(null);
     }
 
-    confirmDisconnect(): void {
+    async confirmDisconnect(): Promise<void> {
         const repository = this.repositoryToDisconnect();
         if (!repository) {
             return;
         }
 
-        this.repositoryService.disconnectRepository(repository.id);
+        await this.repositoryService.disconnectRepository(repository.id);
         this.repositoryToDisconnect.set(null);
 
         const maxPage = Math.max(1, Math.ceil(this.filteredRepositories().length / this.pageSize));
@@ -191,7 +192,7 @@ export class RepositoriesPageComponent {
         }
     }
 
-    retry(): void {
-        this.repositoryService.retryLoad();
+    async retry(): Promise<void> {
+        await this.repositoryService.retryLoad();
     }
 }

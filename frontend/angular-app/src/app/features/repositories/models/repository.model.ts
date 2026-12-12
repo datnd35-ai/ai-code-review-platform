@@ -2,7 +2,7 @@ export type RepositoryVisibility = 'PUBLIC' | 'PRIVATE';
 export type RepositoryStatus = 'ACTIVE' | 'INACTIVE';
 
 export interface Repository {
-    id: number;
+    id: string;
     name: string;
     fullName: string;
     description: string;
@@ -32,6 +32,7 @@ export interface ConnectableRepository {
     avatarUrl: string;
     visibility: RepositoryVisibility;
     defaultBranch: string;
+    accountId?: string;
 }
 
 export interface RepositoryStats {

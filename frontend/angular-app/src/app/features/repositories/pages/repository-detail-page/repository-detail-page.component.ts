@@ -15,6 +15,6 @@ export class RepositoryDetailPageComponent {
     private readonly route = inject(ActivatedRoute);
     private readonly repositoryService = inject(RepositoryService);
 
-    readonly repositoryId = Number(this.route.snapshot.paramMap.get('id'));
+    readonly repositoryId = this.route.snapshot.paramMap.get('id') ?? '';
     readonly repository = computed(() => this.repositoryService.getRepositoryById(this.repositoryId));
 }

@@ -88,6 +88,12 @@
   background: color-mix(in srgb, var(--surface-paper) 72%, var(--surface-raised));
 }
 
+.tab-button.disabled,
+.tab-button[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .step-panel {
   border: 1px solid var(--rule);
   border-radius: var(--radius-md);
@@ -108,17 +114,39 @@
 
 .form-grid.double {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
 }
 
 label {
-  display: grid;
-  gap: 0.35rem;
+  display: block;
   color: var(--text-muted);
   font-size: 0.87rem;
 }
 
-label span {
+.field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.35rem;
+}
+
+.required {
   color: var(--bad);
+}
+
+label input,
+label select,
+label small {
+  display: block;
+}
+
+label input,
+label select {
+  width: 100%;
+}
+
+label small {
+  margin-top: 0.35rem;
 }
 
 input,
@@ -129,6 +157,11 @@ select {
   background: var(--surface-paper);
   color: var(--text-ink);
   padding: 0 0.7rem;
+}
+
+input.input-invalid,
+select.input-invalid {
+  border-color: var(--bad);
 }
 
 small {
@@ -152,6 +185,7 @@ small.error {
 .toggle-row.compact {
   border-style: solid;
   align-self: end;
+  min-height: 40px;
 }
 
 .toggle-title {
@@ -222,6 +256,21 @@ small.error {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.mapping-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ghost-inline {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--surface-paper);
+  color: var(--text-muted);
+  height: 32px;
+  padding: 0 0.65rem;
   cursor: pointer;
 }
 

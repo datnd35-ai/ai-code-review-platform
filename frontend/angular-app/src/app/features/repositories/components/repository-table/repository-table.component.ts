@@ -18,9 +18,9 @@ export class RepositoryTableComponent {
     @Input({ required: true }) pageSize: number = 5;
     @Input({ required: true }) totalItems: number = 0;
 
-    @Output() readonly viewDetails = new EventEmitter<number>();
-    @Output() readonly openSettings = new EventEmitter<number>();
-    @Output() readonly disconnect = new EventEmitter<number>();
+    @Output() readonly viewDetails = new EventEmitter<string>();
+    @Output() readonly openSettings = new EventEmitter<string>();
+    @Output() readonly disconnect = new EventEmitter<string>();
     @Output() readonly pageChange = new EventEmitter<number>();
 
     get totalPages(): number {

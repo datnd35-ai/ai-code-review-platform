@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { PullRequestDataService } from '../../../pull-requests/services/pull-request-data.service';
 
 interface ReviewRun {
-    id: number;
+    id: string;
     pullRequestNumber: number;
     repository: string;
     title: string;
@@ -24,6 +24,12 @@ interface ReviewRun {
 })
 export class ReviewHistoryPageComponent {
     private readonly pullRequestDataService = inject(PullRequestDataService);
+
+    constructor() {
+        if (this.pullRequestDataService.pullRequests().length === 0) {
+            void this.pullRequestDataService.loadFromBackend();
+        }
+    }
 
     readonly query = signal<string>('');
     readonly statusFilter = signal<'ALL' | ReviewRun['status']>('ALL');
