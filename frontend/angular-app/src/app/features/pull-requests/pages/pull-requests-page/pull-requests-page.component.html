@@ -57,14 +57,20 @@
         <p>◷ Last updated: {{ lastUpdatedLabel() }}</p>
     </section>
 
+    @if (syncing() && pullRequests().length > 0) {
+    <section class="sync-loading">
+        <app-loading message="Syncing pull requests data..." size="sm" [centered]="true"></app-loading>
+    </section>
+    }
+
     @if (error()) {
     <section class="empty-state">
         <h2>Unable to load pull requests</h2>
         <p>{{ error() }}</p>
     </section>
-    } @else if (loading() && pullRequests().length === 0) {
+    } @else if (syncing() && pullRequests().length === 0) {
     <section class="empty-state">
-        <h2>Loading pull requests...</h2>
+        <app-loading message="Syncing pull requests data..." [centered]="true"></app-loading>
         <p>Fetching latest data from backend.</p>
     </section>
     } @else if (filteredPullRequests().length === 0) {

@@ -129,6 +129,13 @@ select {
   font-size: 0.8rem;
 }
 
+.sync-loading {
+  border: 1px solid color-mix(in srgb, var(--rule) 45%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--surface-raised) 40%, var(--surface-paper));
+  padding: 0.45rem 0.6rem;
+}
+
 .empty-state {
   border: none;
   border-radius: 4px;

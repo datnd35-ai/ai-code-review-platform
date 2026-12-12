@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 
+import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
 import { NodeTemplate, ViewportState } from '../../models/pipeline.models';
 import { ReviewPipelineService } from '../../services/review-pipeline.service';
 import { NodeConfigurationPanelComponent } from '../../components/node-configuration-panel/node-configuration-panel.component';
@@ -17,6 +18,7 @@ import { PipelineToolbarComponent } from '../../components/pipeline-toolbar/pipe
         NodeLibraryComponent,
         NodeConfigurationPanelComponent,
         PipelineExecutionPanelComponent,
+        LoadingComponent,
     ],
     templateUrl: './review-pipeline-page.component.html',
     styleUrl: './review-pipeline-page.component.css',

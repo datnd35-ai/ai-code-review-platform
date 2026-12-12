@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
+import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
 import {
     ConnectableRepository,
     Repository,
@@ -30,6 +31,7 @@ import { RepositoryTableComponent } from '../../components/repository-table/repo
         RepositoryEmptyStateComponent,
         RepositoryConnectDialogComponent,
         RepositoryConfirmDialogComponent,
+        LoadingComponent,
     ],
     templateUrl: './repositories-page.component.html',
     styleUrl: './repositories-page.component.css',

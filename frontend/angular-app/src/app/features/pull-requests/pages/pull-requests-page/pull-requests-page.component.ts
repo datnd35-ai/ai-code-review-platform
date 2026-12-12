@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
 import { PullRequestItem } from '../../models/pull-request.model';
 import { PullRequestDataService } from '../../services/pull-request-data.service';
 
 @Component({
     selector: 'app-pull-requests-page',
     standalone: true,
-    imports: [FormsModule],
+    imports: [FormsModule, LoadingComponent],
     templateUrl: './pull-requests-page.component.html',
     styleUrl: './pull-requests-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,10 +20,11 @@ export class PullRequestsPageComponent implements OnInit {
     readonly query = signal<string>('');
     readonly lastSyncedAt = signal<Date>(new Date());
     readonly expandedIds = signal<string[]>([]);
+    readonly syncInProgress = signal<boolean>(false);
 
     readonly loading = this.pullRequestDataService.loading;
     readonly error = this.pullRequestDataService.error;
-    readonly syncing = computed<boolean>(() => this.loading());
+    readonly syncing = computed<boolean>(() => this.syncInProgress() || this.loading());
 
     readonly statusFilter = signal<'ALL' | PullRequestItem['state']>('OPEN');
     readonly authorFilter = signal<string>('ALL');
@@ -93,9 +95,18 @@ export class PullRequestsPageComponent implements OnInit {
     }
 
     async syncData(): Promise<void> {
-        await this.pullRequestDataService.syncFromBackend();
-        await this.pullRequestDataService.loadFromBackend();
-        this.lastSyncedAt.set(new Date());
+        if (this.syncInProgress()) {
+            return;
+        }
+
+        this.syncInProgress.set(true);
+        try {
+            await this.pullRequestDataService.syncFromBackend();
+            await this.pullRequestDataService.loadFromBackend();
+            this.lastSyncedAt.set(new Date());
+        } finally {
+            this.syncInProgress.set(false);
+        }
     }
 
     isExpanded(id: string): boolean {

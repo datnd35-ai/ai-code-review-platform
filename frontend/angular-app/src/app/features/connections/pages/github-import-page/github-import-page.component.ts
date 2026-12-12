@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
 
 type GithubWizardStep = 1 | 2 | 3;
 
@@ -52,6 +53,7 @@ interface GithubImportOptionsSaveResponse {
 @Component({
     selector: 'app-github-import-page',
     standalone: true,
+    imports: [LoadingComponent],
     templateUrl: './github-import-page.component.html',
     styleUrl: './github-import-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

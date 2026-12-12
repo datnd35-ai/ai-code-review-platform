@@ -71,7 +71,7 @@
         <article class="panel">
             <h2>AI Findings</h2>
             @if (loading()) {
-            <p class="empty">Loading real findings from backend...</p>
+            <app-loading message="Loading real findings from backend..." size="sm"></app-loading>
             } @else if (filteredFindings().length === 0) {
             <p class="empty">No findings match current filters.</p>
             } @else {
@@ -101,7 +101,7 @@
             <h2>File Change & Comments</h2>
 
             @if (detailLoading()) {
-            <p class="empty">Loading pull request file change...</p>
+            <app-loading message="Loading pull request file change..." size="sm"></app-loading>
             } @else if (!selectedChangeDetail()) {
             <p class="empty">Select a finding to inspect diff and review comments.</p>
             } @else {
@@ -124,7 +124,8 @@
                             <td class="line-number">{{ row.oldLine ?? '' }}</td>
                             <td class="line-number">{{ row.newLine ?? '' }}</td>
                             <td class="code-cell">
-                                <code><span class="marker">{{ row.marker }}</span>{{ row.content }}</code></td>
+                                <code><span class="marker">{{ row.marker }}</span>{{ row.content }}</code>
+                            </td>
                             }
                         </tr>
 

@@ -7,7 +7,7 @@
 
     @if (loading()) {
     <section class="loading-box">
-        <p>Loading dashboard data...</p>
+        <app-loading message="Loading dashboard data..." [centered]="true"></app-loading>
     </section>
     } @else {
     <section class="summary-grid">

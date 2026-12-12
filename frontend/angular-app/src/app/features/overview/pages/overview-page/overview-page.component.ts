@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
 import { Repository } from '../../../repositories/models/repository.model';
 import { RepositoryService } from '../../../repositories/services/repository.service';
 import { PullRequestDataService } from '../../../pull-requests/services/pull-request-data.service';
@@ -8,7 +9,7 @@ import { PullRequestDataService } from '../../../pull-requests/services/pull-req
 @Component({
     selector: 'app-overview-page',
     standalone: true,
-    imports: [RouterLink],
+    imports: [RouterLink, LoadingComponent],
     templateUrl: './overview-page.component.html',
     styleUrl: './overview-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

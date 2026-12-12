@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
+import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
 import { PullRequestChangeComment, PullRequestChangeDetail, ReviewFinding } from '../../models/code-review.model';
 import { CodeReviewDataService } from '../../services/code-review-data.service';
 
@@ -19,7 +20,7 @@ interface DiffRow {
 @Component({
     selector: 'app-code-reviews-page',
     standalone: true,
-    imports: [FormsModule],
+    imports: [FormsModule, LoadingComponent],
     templateUrl: './code-reviews-page.component.html',
     styleUrl: './code-reviews-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

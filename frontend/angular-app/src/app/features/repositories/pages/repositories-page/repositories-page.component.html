@@ -9,7 +9,7 @@
 
     @if (loading()) {
     <section class="state state-loading">
-        <p>Loading repositories...</p>
+        <app-loading message="Loading repositories..." [centered]="true"></app-loading>
     </section>
     } @else if (error()) {
     <section class="state state-error">

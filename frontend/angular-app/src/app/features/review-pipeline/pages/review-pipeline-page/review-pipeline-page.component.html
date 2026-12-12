@@ -27,7 +27,7 @@
 
     @if (pipelineService.loading()) {
     <section class="loading-box">
-        <p>Loading review pipeline workspace...</p>
+        <app-loading message="Loading review pipeline workspace..." [centered]="true"></app-loading>
     </section>
     } @else {
     <section class="workspace-grid">

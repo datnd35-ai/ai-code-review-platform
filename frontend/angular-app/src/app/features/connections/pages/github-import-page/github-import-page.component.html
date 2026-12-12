@@ -112,7 +112,7 @@
                         }
                     </select>
                     @if (isLoadingStep2Data() || isLoadingRepositories()) {
-                    <small>Loading repositories...</small>
+                    <app-loading message="Loading repositories..." size="sm"></app-loading>
                     }
                     @if (step2LoadError()) {
                     <small class="error">{{ step2LoadError() }}</small>
