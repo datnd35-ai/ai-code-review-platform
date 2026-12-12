@@ -71,6 +71,7 @@ docker compose down --remove-orphans
 ## 5) Documentation
 
 - Chi tiết kiến trúc: `docs/architecture.md`
+- Module & menu playbook: `docs/module-menu-playbook.md`
 
 ## 6) Scope đã hoàn thành ở Phase 1
 
@@ -82,4 +83,5 @@ docker compose down --remove-orphans
 - [x] Tạo Docker Compose architecture
 - [x] Khai báo biến môi trường chuẩn
 - [x] Tài liệu kiến trúc và lệnh phát triển ban đầu
+
 # ai-code-review-platform
