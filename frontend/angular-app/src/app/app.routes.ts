@@ -121,11 +121,16 @@ export const routes: Routes = [
     {
         path: 'connections',
         loadComponent: () =>
-            import('./shared/pages/coming-soon-page.component').then((component) => component.ComingSoonPageComponent),
-        data: {
-            title: 'Connections',
-            description: 'GitHub/GitLab connection management giữ logic hiện tại và sẽ được nâng cấp ở phase sau.',
-        },
+            import('./features/connections/pages/connections-page/connections-page.component').then(
+                (component) => component.ConnectionsPageComponent,
+            ),
+    },
+    {
+        path: 'connections/github-import/:provider',
+        loadComponent: () =>
+            import('./features/connections/pages/github-import-page/github-import-page.component').then(
+                (component) => component.GithubImportPageComponent,
+            ),
     },
     {
         path: 'settings',

@@ -1,0 +1,178 @@
+<section class="github-import-page">
+    <header class="page-header">
+        <p class="kicker">SETUP / INTEGRATIONS / GITHUB</p>
+        <h1>{{ pageTitle() }}</h1>
+        <p>Configure authentication and import options for {{ integrationName() }} connection.</p>
+        <button type="button" class="back-button" (click)="backToConnections()">← Back to Connections</button>
+    </header>
+
+    @if (infoMessage()) {
+    <section class="state-banner" role="status">
+        <p>{{ infoMessage() }}</p>
+    </section>
+    }
+
+    <section class="wizard-card" aria-label="GitHub import options">
+        <div class="wizard-tabs" role="tablist" aria-label="GitHub setup steps">
+            <button type="button" class="tab-button" role="tab" [attr.aria-selected]="activeStep() === 1"
+                [class.active]="activeStep() === 1" (click)="goToStep(1)">
+                Step 1 / Authenticate
+            </button>
+            <button type="button" class="tab-button" role="tab" [attr.aria-selected]="activeStep() === 2"
+                [class.active]="activeStep() === 2" (click)="goToStep(2)">
+                Step 2 / Repositories
+            </button>
+            <button type="button" class="tab-button" role="tab" [attr.aria-selected]="activeStep() === 3"
+                [class.active]="activeStep() === 3" (click)="goToStep(3)">
+                Step 3 / Import Rules
+            </button>
+        </div>
+
+        @if (activeStep() === 1) {
+        <section class="step-panel" role="tabpanel">
+            <h3>Step 1 of 3: Authenticate to GitHub</h3>
+
+            <div class="form-grid single">
+                <label>
+                    GitHub API URL <span>*</span>
+                    <input type="text" value="https://api.github.com" placeholder="https://api.github.com" />
+                    <small>Specify GitHub API URL, for instance <code>https://api.github.com</code></small>
+                </label>
+
+                <label>
+                    GitHub Personal Access Token <span>*</span>
+                    <input type="password" value="ghp_xxxxxxxx" />
+                    <small class="error">Token requires scopes: <strong>repo</strong> and
+                        <strong>read:org</strong>.</small>
+                </label>
+            </div>
+        </section>
+        }
+
+        @if (activeStep() === 2) {
+        <section class="step-panel" role="tabpanel">
+            <h3>Step 2 of 3: Specify repositories</h3>
+
+            <div class="form-grid single">
+                <label>
+                    GitHub Organization
+                    <select>
+                        <option value="">Choose organization</option>
+                        @for (organization of githubOrganizations; track organization) {
+                        <option [value]="organization">{{ organization }}</option>
+                        }
+                    </select>
+                    <small>Select organization to import from. Leave empty to use personal account.</small>
+                </label>
+
+                <label>
+                    Parent project
+                    <select>
+                        <option value="">Choose parent project</option>
+                        @for (project of parentProjects; track project) {
+                        <option [value]="project">{{ project }}</option>
+                        }
+                    </select>
+                    <small>Imported repositories will be grouped under this project.</small>
+                </label>
+
+                <div class="toggle-row">
+                    <div>
+                        <p class="toggle-title">Import all repositories</p>
+                        <small>Enable to skip manual repository selection.</small>
+                    </div>
+                    <button type="button" class="switch" [class.active]="importAllRepositories()"
+                        (click)="importAllRepositories.set(!importAllRepositories())"
+                        [attr.aria-pressed]="importAllRepositories()">
+                        <span></span>
+                    </button>
+                </div>
+
+                @if (!importAllRepositories()) {
+                <label>
+                    GitHub repositories to import <span>*</span>
+                    <select>
+                        <option value="">Choose repositories...</option>
+                        <option value="ai-code-review-platform">ai-code-review-platform</option>
+                        <option value="ai-agent-engine">ai-agent-engine</option>
+                        <option value="frontend-ui-kit">frontend-ui-kit</option>
+                    </select>
+                </label>
+                }
+            </div>
+        </section>
+        }
+
+        @if (activeStep() === 3) {
+        <section class="step-panel" role="tabpanel">
+            <h3>Step 3 of 3: Specify import options</h3>
+
+            <div class="form-grid double">
+                <label>
+                    Public roles
+                    <input type="text" placeholder="Not specified" />
+                </label>
+
+                <div class="toggle-row compact">
+                    <div>
+                        <p class="toggle-title">Import issues</p>
+                    </div>
+                    <button type="button" class="switch" [class.active]="importIssues()"
+                        (click)="importIssues.set(!importIssues())" [attr.aria-pressed]="importIssues()">
+                        <span></span>
+                    </button>
+                </div>
+
+                <label>
+                    Closed issue state <span>*</span>
+                    <select>
+                        <option value="">Choose state...</option>
+                        @for (state of issueStates; track state) {
+                        <option [value]="state">{{ state }}</option>
+                        }
+                    </select>
+                </label>
+
+                <label>
+                    Assignees issue field <span>*</span>
+                    <select>
+                        <option value="">Choose field...</option>
+                        @for (field of assigneeFields; track field) {
+                        <option [value]="field">{{ field }}</option>
+                        }
+                    </select>
+                </label>
+            </div>
+
+            <div class="mapping-panel">
+                <div class="mapping-head">
+                    <p>GitHub Issue Label <span>*</span></p>
+                    <p>Project Issue Field</p>
+                </div>
+
+                @for (row of labelMappings; track row.label; let i = $index) {
+                <div class="mapping-row">
+                    <input type="text" [value]="row.label" readonly />
+                    <select (change)="updateLabelMapping(i, $any($event.target).value)">
+                        <option value="">Choose...</option>
+                        @for (field of oneDevIssueFields; track field) {
+                        <option [value]="field">{{ field }}</option>
+                        }
+                    </select>
+                    <button type="button" class="icon-btn" aria-label="Remove mapping">🗑</button>
+                </div>
+                }
+            </div>
+        </section>
+        }
+
+        <div class="wizard-footer">
+            <button type="button" class="ghost" [disabled]="activeStep() === 1"
+                (click)="previousStep()">Previous</button>
+            @if (activeStep() < 3) { <button type="button" class="primary" (click)="nextStep()">Next</button>
+                } @else {
+                <button type="button" class="primary" (click)="saveOptions()">Save options</button>
+                }
+        </div>
+    </section>
+</section>

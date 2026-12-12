@@ -1,0 +1,65 @@
+<section class="connections-page">
+    <header class="page-header">
+        <p class="kicker">SETUP / INTEGRATIONS</p>
+        <h1>Connections</h1>
+        <p class="description">Install and manage repository integrations for your workspace.</p>
+    </header>
+
+    @if (message()) {
+    <section class="state-banner" role="status">
+        <p>{{ message() }}</p>
+    </section>
+    }
+
+    <section class="integration-list" aria-label="Integration connections list">
+        @for (integration of integrations; track integration.key) {
+        <article class="integration-item">
+            <div class="integration-main">
+                <div class="integration-meta">
+                    <div class="integration-logo" [attr.data-status]="integration.status">{{ integration.logo }}</div>
+                    <div>
+                        <h2>
+                            @if (integration.key.includes('github')) {
+                            <button type="button" class="title-button" (click)="openIntegration(integration)">{{
+                                integration.name }}</button>
+                            } @else {
+                            {{ integration.name }}
+                            }
+                        </h2>
+                        <p class="integration-subline">
+                            <span class="status-dot" [attr.data-status]="integration.status"></span>
+                            {{ integration.status === 'installed' ? 'Installed' : 'Not Installed' }}
+                            <span class="divider">|</span>
+                            <button type="button" class="link-button">Learn More</button>
+                        </p>
+                    </div>
+                </div>
+
+                <button type="button" class="action-button"
+                    (click)="integration.status === 'installed' ? addAnother(integration) : install(integration)">
+                    {{ integration.status === 'installed' ? '+ Add Another' : '+ Install' }}
+                </button>
+            </div>
+
+            @if (integration.status === 'installed' && integration.connections?.length) {
+            <div class="connections-list">
+                @for (connection of integration.connections; track connection.name) {
+                <div class="connection-row">
+                    <div class="connection-name-wrap">
+                        <span class="connection-icon" aria-hidden="true">▦</span>
+                        <span class="connection-name">{{ connection.name }}</span>
+                    </div>
+                    <div class="connection-actions">
+                        <button type="button" class="subtle-link"
+                            (click)="configure(integration, connection.name)">Configure</button>
+                        <button type="button" class="subtle-link danger"
+                            (click)="remove(integration, connection.name)">Remove</button>
+                    </div>
+                </div>
+                }
+            </div>
+            }
+        </article>
+        }
+    </section>
+</section>
