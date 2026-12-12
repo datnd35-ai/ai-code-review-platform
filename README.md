@@ -67,11 +67,14 @@ docker compose down --remove-orphans
 - `make backend-format`: format backend.
 - `make engine-test`: chạy test AI Agent Engine.
 - `make frontend-install`: cài packages frontend.
+- `make db-migrate`: chạy Alembic migration cho backend.
+- `make db-shell`: mở psql shell vào PostgreSQL container.
 
 ## 5) Documentation
 
 - Chi tiết kiến trúc: `docs/architecture.md`
 - Module & menu playbook: `docs/module-menu-playbook.md`
+- Thiết kế database: `docs/database-design.md`
 
 ## 6) Scope đã hoàn thành ở Phase 1
 

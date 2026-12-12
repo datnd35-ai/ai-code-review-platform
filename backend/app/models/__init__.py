@@ -1,1 +1,19 @@
-"""SQLAlchemy models package (Phase 1 placeholder)."""
+"""SQLAlchemy models package."""
+
+from app.models.code_review import CodeReview
+from app.models.github_account import GitHubAccount
+from app.models.pull_request import PullRequest
+from app.models.repository import Repository
+from app.models.review_comment import ReviewComment
+from app.models.review_finding import ReviewFinding
+from app.models.user import User
+
+__all__ = [
+	"User",
+	"GitHubAccount",
+	"Repository",
+	"PullRequest",
+	"CodeReview",
+	"ReviewFinding",
+	"ReviewComment",
+]

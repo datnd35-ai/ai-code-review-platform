@@ -1,6 +1,6 @@
 SHELL := /bin/zsh
 
-.PHONY: up down logs backend-test backend-lint backend-format engine-test frontend-install
+.PHONY: up down logs backend-test backend-lint backend-format engine-test frontend-install db-migrate db-shell
 
 up:
 	docker compose up --build -d
@@ -25,3 +25,9 @@ engine-test:
 
 frontend-install:
 	cd frontend/angular-app && npm install
+
+db-migrate:
+	docker compose run --rm backend alembic upgrade head
+
+db-shell:
+	docker compose exec postgres psql -U $$POSTGRES_USER -d $$POSTGRES_DB
