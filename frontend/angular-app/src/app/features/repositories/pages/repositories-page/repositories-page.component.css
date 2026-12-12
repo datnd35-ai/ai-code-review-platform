@@ -24,7 +24,7 @@
 }
 
 .primary {
-  border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--text-ink));
+  border: none;
   background: var(--accent);
   color: var(--text-ink);
   border-radius: 4px;
@@ -36,24 +36,24 @@
 
 .toolbar-wrap {
   padding: 0.95rem;
-  border: 1px solid var(--border-color);
+  border: none;
   border-radius: 4px;
-  background: var(--surface-paper);
+  background: color-mix(in srgb, var(--surface-paper) 72%, var(--surface-raised));
 }
 
 .state {
-  border: 1px dashed var(--rule-hard);
+  border: none;
   border-radius: 4px;
   padding: 1.25rem;
-  background: var(--surface-paper);
+  background: color-mix(in srgb, var(--surface-paper) 72%, var(--surface-raised));
   text-align: center;
   color: var(--text-muted);
 }
 
 .state button {
-  border: 1px solid var(--rule);
+  border: none;
   border-radius: 8px;
-  background: var(--surface-paper);
+  background: var(--surface-raised);
   color: var(--text-ink);
   padding: 0.5rem 0.7rem;
   font-weight: 600;

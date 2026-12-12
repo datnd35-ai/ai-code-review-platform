@@ -1,8 +1,8 @@
 .repo-card {
-  border: 1px solid var(--rule);
+  border: none;
   border-radius: 12px;
   padding: 1rem;
-  background: var(--surface-paper);
+  background: color-mix(in srgb, var(--surface-paper) 72%, var(--surface-raised));
 }
 
 .head {
@@ -76,9 +76,9 @@
 }
 
 .actions button {
-  border: 1px solid var(--rule);
+  border: none;
   border-radius: 8px;
-  background: var(--surface-paper);
+  background: var(--surface-raised);
   color: var(--text-ink);
   padding: 0.45rem 0.65rem;
   font-weight: 600;

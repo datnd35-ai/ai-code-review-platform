@@ -1,6 +1,6 @@
 .empty-state {
-  border: 1px dashed var(--rule-hard);
-  background: var(--surface-paper);
+  border: none;
+  background: color-mix(in srgb, var(--surface-paper) 72%, var(--surface-raised));
   border-radius: 12px;
   padding: 2rem 1rem;
   text-align: center;
@@ -20,7 +20,7 @@
 }
 
 .empty-state button {
-  border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--text-ink));
+  border: none;
   border-radius: 10px;
   padding: 0.65rem 1rem;
   background: var(--accent);

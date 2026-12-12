@@ -6,11 +6,11 @@
 
 .stats-card {
   background: var(--surface-paper);
-  border: 1px solid var(--rule);
+  border: none;
   border-radius: 6px;
   padding: 0.65rem;
   position: relative;
-  box-shadow: var(--shadow-soft);
+  box-shadow: none;
 }
 
 .label {

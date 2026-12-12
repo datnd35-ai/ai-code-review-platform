@@ -1,7 +1,7 @@
 .workspace-panel {
-  border: 1px solid var(--rule);
+  border: none;
   background: var(--surface-paper);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 1rem;
   display: grid;
   gap: 0.8rem;
@@ -28,9 +28,9 @@ h1 {
 }
 
 .loading-box {
-  border: 1px dashed var(--rule-hard);
+  border: none;
   border-radius: 6px;
-  background: var(--surface-paper);
+  background: color-mix(in srgb, var(--surface-raised) 66%, var(--surface-paper));
   padding: 0.8rem;
 }
 
@@ -46,7 +46,7 @@ h1 {
 }
 
 .summary-grid article {
-  border: 1px solid var(--rule);
+  border: none;
   background: var(--surface-raised);
   border-radius: 6px;
   padding: 0.7rem;
@@ -81,7 +81,7 @@ h1 {
 }
 
 article {
-  border: 1px solid var(--rule);
+  border: none;
   background: var(--surface-raised);
   border-radius: 6px;
   padding: 0.75rem;
@@ -115,9 +115,9 @@ article p {
   justify-content: space-between;
   align-items: flex-start;
   gap: 0.6rem;
-  border: 1px solid var(--rule);
+  border: none;
   border-radius: 6px;
-  background: var(--surface-paper);
+  background: color-mix(in srgb, var(--surface-paper) 72%, var(--surface-raised));
   padding: 0.5rem 0.55rem;
 }
 
