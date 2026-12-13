@@ -8,6 +8,8 @@ REQUIRED_TABLES = {
     "users",
     "github_accounts",
     "github_import_options",
+    "llm_provider_configs",
+    "llm_pinned_models",
     "repositories",
     "pull_requests",
     "code_reviews",

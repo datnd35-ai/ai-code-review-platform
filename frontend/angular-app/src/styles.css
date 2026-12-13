@@ -3,7 +3,7 @@
   font-family: var(--font-sans);
 
   --font-serif: Georgia, 'Times New Roman', serif;
-  --font-sans: 'Instrument Sans', Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --surface-bg: #e5e4dc;

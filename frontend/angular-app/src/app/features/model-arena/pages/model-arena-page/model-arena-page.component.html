@@ -1,0 +1,106 @@
+<section class="model-arena-page">
+    <header class="page-header">
+        <p class="kicker">WORKSPACE MODULE</p>
+        <h1>Model Arena</h1>
+        <p class="description">Compare top models by benchmark score and cost profile.</p>
+    </header>
+
+    <section class="arena-panel">
+        <div class="arena-head">
+            <div>
+                <p class="section-title">Model Arena</p>
+                <h2>Leaderboard</h2>
+                <p class="muted">Browse benchmark ranking, quality score, and estimated I/O cost.</p>
+            </div>
+            <span class="arena-status">
+                <span class="dot"></span>
+                Running
+            </span>
+        </div>
+
+        <div class="arena-filters">
+            <label>
+                Search
+                <input type="text" [ngModel]="arenaQuery()" (ngModelChange)="arenaQuery.set($event)"
+                    [ngModelOptions]="{standalone: true}" placeholder="Find model or vendor" />
+            </label>
+
+            <label>
+                Type
+                <select [ngModel]="arenaTypeFilter()" (ngModelChange)="arenaTypeFilter.set($event)"
+                    [ngModelOptions]="{standalone: true}">
+                    <option value="all">All</option>
+                    <option value="private">Private</option>
+                    <option value="open_source">Open source</option>
+                </select>
+            </label>
+
+            <label>
+                Vendor
+                <select [ngModel]="arenaVendorFilter()" (ngModelChange)="arenaVendorFilter.set($event)"
+                    [ngModelOptions]="{standalone: true}">
+                    <option value="all">All vendors</option>
+                    @for (vendor of arenaVendorOptions(); track vendor) {
+                    <option [value]="vendor">{{ vendor }}</option>
+                    }
+                </select>
+            </label>
+
+            <label>
+                Sort
+                <select [ngModel]="arenaSort()" (ngModelChange)="arenaSort.set($event)"
+                    [ngModelOptions]="{standalone: true}">
+                    <option value="score_desc">Score ↓</option>
+                    <option value="score_asc">Score ↑</option>
+                    <option value="cost_asc">Cost ↑</option>
+                    <option value="cost_desc">Cost ↓</option>
+                    <option value="model_asc">Model A-Z</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="arena-table-wrap">
+            <table class="arena-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Model</th>
+                        <th>Type</th>
+                        <th>Vendor</th>
+                        <th>Cost (I/O)</th>
+                        <th>Avg Category Score (TSQ)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (entry of filteredArenaRows(); track entry.model) {
+                    <tr>
+                        <td>
+                            <span class="rank-pill" [class]="'rank-pill ' + rankClass(entry.rank)">{{
+                                rankLabel(entry.rank) }}</span>
+                        </td>
+                        <td class="model-cell">{{ entry.model }}</td>
+                        <td>
+                            <span class="type-pill" [attr.data-type]="entry.type">{{ arenaTypeLabel(entry.type)
+                                }}</span>
+                        </td>
+                        <td>{{ entry.vendor }}</td>
+                        <td>{{ formatArenaCost(entry) }}</td>
+                        <td>
+                            <div class="score-cell">
+                                <div class="score-bar" role="img" [attr.aria-label]="'Score ' + entry.score">
+                                    <span class="score-fill" [style.width.%]="scorePercent(entry.score)"></span>
+                                </div>
+                                <strong>{{ entry.score.toFixed(3) }}</strong>
+                            </div>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="6" class="empty-state">No arena models match your filters.</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>

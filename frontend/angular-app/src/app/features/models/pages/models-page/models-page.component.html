@@ -1,0 +1,129 @@
+<section class="models-page">
+    <header class="page-header">
+        <p class="kicker">SETUP / MODELS</p>
+        <h1>Models</h1>
+        <p class="description">Configure model providers, pick active models, and manage your shortlist.</p>
+    </header>
+
+    @if (error()) {
+    <section class="state-banner danger" role="alert">
+        <p>{{ error() }}</p>
+    </section>
+    }
+
+    @if (loading()) {
+    <section class="panel loading-panel">
+        <app-loading message="Loading model providers..." size="lg" />
+    </section>
+    } @else {
+    <section class="providers-column">
+        <section class="panel">
+            <p class="section-title">Model makers</p>
+            <div class="provider-grid">
+                @for (provider of providersByGroup('model_makers'); track provider.provider) {
+                <article class="provider-card" [attr.data-status]="provider.status" [class.current]="provider.current">
+                    <div class="provider-top">
+                        <div class="provider-title">
+                            <img class="provider-logo" [src]="providerLogo(provider.provider)"
+                                [alt]="provider.label + ' logo'" />
+                            <h3>{{ provider.label }}</h3>
+                        </div>
+                        <span class="status-pill" [attr.data-status]="provider.status">{{
+                            providerStatusLabel(provider) }}</span>
+                    </div>
+
+                    <p class="provider-meta">
+                        @if (provider.keyState.configured) {
+                        Configured ••••{{ provider.keyState.last4 }}
+                        } @else {
+                        Unconfigured
+                        }
+                    </p>
+
+                    <p class="provider-model">Main: {{ provider.model ?? '—' }}</p>
+                    <p class="provider-model">Gate: {{ provider.smallModel ?? '—' }}</p>
+
+                    <div class="provider-actions">
+                        <button type="button" class="btn" (click)="openProviderModal(provider)">Edit</button>
+                    </div>
+                </article>
+                }
+            </div>
+        </section>
+
+        <section class="panel">
+            <p class="section-title">On this computer</p>
+            <div class="provider-grid">
+                @for (provider of providersByGroup('on_this_computer'); track provider.provider) {
+                <article class="provider-card" [attr.data-status]="provider.status" [class.current]="provider.current">
+                    <div class="provider-top">
+                        <div class="provider-title">
+                            <img class="provider-logo" [src]="providerLogo(provider.provider)"
+                                [alt]="provider.label + ' logo'" />
+                            <h3>{{ provider.label }}</h3>
+                        </div>
+                        <span class="status-pill" [attr.data-status]="provider.status">{{
+                            providerStatusLabel(provider) }}</span>
+                    </div>
+
+                    <p class="provider-meta">No API key required</p>
+                    <p class="provider-model">Main: {{ provider.model ?? '—' }}</p>
+                    <p class="provider-model">Gate: {{ provider.smallModel ?? '—' }}</p>
+
+                    <div class="provider-actions">
+                        <button type="button" class="btn" (click)="openProviderModal(provider)">Edit</button>
+                    </div>
+                </article>
+                }
+            </div>
+        </section>
+    </section>
+    }
+
+    @if (isModalOpen() && selectedProvider(); as activeModalProvider) {
+    <div class="modal-backdrop" (click)="closeProviderModal()">
+        <section class="modal" (click)="$event.stopPropagation()">
+            <button type="button" class="modal-close" aria-label="Close provider settings"
+                (click)="closeProviderModal()">
+                ×
+            </button>
+            <p class="kicker">PROVIDER SETTINGS</p>
+            <h2>{{ activeModalProvider.label }}</h2>
+
+            <label>
+                API key
+                <input type="password" [(ngModel)]="formState.key" [ngModelOptions]="{standalone: true}"
+                    placeholder="Paste provider API key" />
+            </label>
+
+            <label>
+                Base URL
+                <input type="text" [(ngModel)]="formState.baseUrl" [ngModelOptions]="{standalone: true}"
+                    placeholder="Optional base URL" />
+            </label>
+
+            <label>
+                Main model
+                <select [(ngModel)]="formState.model" [ngModelOptions]="{standalone: true}">
+                    @for (item of catalog(); track item.id) {
+                    <option [value]="item.id">{{ item.label }} ({{ item.id }})</option>
+                    }
+                </select>
+            </label>
+
+            <label>
+                Gate model
+                <select [(ngModel)]="formState.smallModel" [ngModelOptions]="{standalone: true}">
+                    @for (item of catalog(); track item.id) {
+                    <option [value]="item.id">{{ item.label }} ({{ item.id }})</option>
+                    }
+                </select>
+            </label>
+
+            <div class="modal-actions">
+                <button type="button" class="btn primary" (click)="saveProvider()">Save</button>
+            </div>
+        </section>
+    </div>
+    }
+</section>

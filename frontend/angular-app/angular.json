@@ -15,6 +15,9 @@
             "outputPath": "dist/angular-app",
             "index": "src/index.html",
             "browser": "src/main.ts",
+            "assets": [
+              "src/assets"
+            ],
             "polyfills": [
               "zone.js"
             ],
@@ -34,6 +37,9 @@
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
+            "assets": [
+              "src/assets"
+            ],
             "polyfills": [
               "zone.js",
               "zone.js/testing"

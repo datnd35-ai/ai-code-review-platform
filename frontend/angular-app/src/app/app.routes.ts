@@ -103,20 +103,16 @@ export const routes: Routes = [
     {
         path: 'model-arena',
         loadComponent: () =>
-            import('./shared/pages/coming-soon-page.component').then((component) => component.ComingSoonPageComponent),
-        data: {
-            title: 'Model Arena',
-            description: 'Model arena UI sẵn sàng, đang chờ kết nối benchmark backend.',
-        },
+            import('./features/model-arena/pages/model-arena-page/model-arena-page.component').then(
+                (component) => component.ModelArenaPageComponent,
+            ),
     },
     {
         path: 'models',
         loadComponent: () =>
-            import('./shared/pages/coming-soon-page.component').then((component) => component.ComingSoonPageComponent),
-        data: {
-            title: 'Models',
-            description: 'Model provider setup panel sẽ được mở rộng ở phase setup.',
-        },
+            import('./features/models/pages/models-page/models-page.component').then(
+                (component) => component.ModelsPageComponent,
+            ),
     },
     {
         path: 'connections',

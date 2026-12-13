@@ -1,0 +1,231 @@
+.model-arena-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.page-header {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--surface-paper);
+  padding: 1rem;
+}
+
+.kicker,
+.section-title {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 0.68rem;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+}
+
+.page-header h1 {
+  margin: 0.35rem 0;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+}
+
+.description,
+.muted {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.arena-panel {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--surface-paper);
+  padding: 1rem;
+  display: grid;
+  gap: 0.95rem;
+}
+
+.arena-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.arena-head h2 {
+  margin: 0.25rem 0;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+}
+
+.arena-status {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid color-mix(in srgb, var(--ok) 55%, var(--surface-paper));
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.73rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ok);
+  font-family: var(--font-mono);
+}
+
+.arena-status .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.arena-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.65rem;
+}
+
+.arena-filters label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+}
+
+.arena-filters input,
+.arena-filters select {
+  height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-paper);
+  color: var(--text-ink);
+  padding: 0 0.55rem;
+}
+
+.arena-table-wrap {
+  width: 100%;
+  overflow: auto;
+}
+
+.arena-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+}
+
+.arena-table th,
+.arena-table td {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.62rem 0.7rem;
+  text-align: left;
+  font-size: 0.86rem;
+  color: var(--text-ink);
+}
+
+.arena-table th {
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+  background: color-mix(in srgb, var(--surface-paper) 72%, var(--surface-raised));
+}
+
+.arena-table tbody tr:hover {
+  background: color-mix(in srgb, var(--surface-raised) 72%, var(--surface-paper));
+}
+
+.rank-pill {
+  display: inline-flex;
+  min-width: 42px;
+  justify-content: center;
+  border-radius: 6px;
+  padding: 0.18rem 0.42rem;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.rank-pill.gold {
+  background: #ffcd4c;
+  color: #3a2a00;
+}
+
+.rank-pill.silver {
+  background: #b8becd;
+  color: #20232f;
+}
+
+.rank-pill.bronze {
+  background: #cc8a45;
+  color: #2f1e0f;
+}
+
+.rank-pill.neutral {
+  background: color-mix(in srgb, var(--surface-raised) 70%, #9da2b8);
+  color: var(--text-ink);
+}
+
+.type-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.18rem 0.5rem;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-family: var(--font-mono);
+  border: 1px solid transparent;
+}
+
+.type-pill[data-type='private'] {
+  color: #2f5e98;
+  border-color: color-mix(in srgb, #4f87d6 68%, var(--surface-paper));
+  background: color-mix(in srgb, #4f87d6 16%, var(--surface-paper));
+}
+
+.type-pill[data-type='open_source'] {
+  color: #7d3b88;
+  border-color: color-mix(in srgb, #a848ce 58%, var(--surface-paper));
+  background: color-mix(in srgb, #a848ce 14%, var(--surface-paper));
+}
+
+.model-cell {
+  font-weight: 600;
+}
+
+.score-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.score-bar {
+  position: relative;
+  width: 150px;
+  max-width: 44vw;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, #97a8ff 20%, var(--surface-raised));
+}
+
+.score-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6ea8ff, #ad89ff);
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--text-faint);
+  padding: 1.1rem;
+}
+
+@media (max-width: 720px) {
+  .arena-head {
+    flex-direction: column;
+  }
+}
