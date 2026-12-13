@@ -50,6 +50,7 @@ class PullRequest(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         nullable=False,
     )
     head_sha: Mapped[str] = mapped_column(String(64), nullable=False)
+    base_sha: Mapped[str] = mapped_column(String(64), nullable=False)
     base_branch: Mapped[str] = mapped_column(String(255), nullable=False)
     merged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 

@@ -81,6 +81,7 @@ async def sync_pull_requests(db: Session = Depends(get_db)) -> PullRequestSyncRe
                     title=github_pull_request.get("title") or f"PR #{pull_request_number}",
                     author_username=github_pull_request.get("user", {}).get("login") or "unknown",
                     state=_resolve_pull_request_state(github_pull_request),
+                    base_sha=github_pull_request.get("base", {}).get("sha") or "unknown",
                     head_sha=github_pull_request.get("head", {}).get("sha") or "unknown",
                     base_branch=github_pull_request.get("base", {}).get("ref") or repository.default_branch,
                     merged_at=_parse_github_datetime(github_pull_request.get("merged_at")),
@@ -95,6 +96,7 @@ async def sync_pull_requests(db: Session = Depends(get_db)) -> PullRequestSyncRe
                 or pull_request.author_username
             )
             pull_request.state = _resolve_pull_request_state(github_pull_request)
+            pull_request.base_sha = github_pull_request.get("base", {}).get("sha") or pull_request.base_sha
             pull_request.head_sha = github_pull_request.get("head", {}).get("sha") or pull_request.head_sha
             pull_request.base_branch = github_pull_request.get("base", {}).get("ref") or pull_request.base_branch
             pull_request.merged_at = _parse_github_datetime(github_pull_request.get("merged_at"))
@@ -165,13 +167,18 @@ def list_pull_requests(db: Session = Depends(get_db)) -> PullRequestListResponse
         items.append(
             PullRequestItemResponse(
                 id=str(pull_request.id),
+                repository_id=str(repository.id),
                 number=pull_request.number,
                 title=pull_request.title,
                 repository=repository_name,
                 author=pull_request.author_username,
                 state=pull_request.state.value.upper(),
+                base_sha=pull_request.base_sha,
+                head_sha=pull_request.head_sha,
                 latest_run_title=f"{pull_request.title} #{pull_request.number}",
                 latest_commit=latest_commit,
+                latest_review_id=str(latest_review.id) if latest_review else None,
+                latest_review_status=latest_review.status.value.upper() if latest_review else None,
                 latest_duration_sec=latest_duration_sec,
                 result_passed=result_passed,
                 result_failed=result_failed,

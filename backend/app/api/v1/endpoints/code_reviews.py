@@ -6,11 +6,14 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.database.session import get_db
+from app.models.code_review import CodeReview, ReviewStatus
 from app.models.github_account import GitHubAccount
 from app.models.github_import_option import GitHubImportOption
 from app.models.pull_request import PullRequest, PullRequestState
 from app.models.repository import Repository
 from app.schemas.code_review_workspace import (
+    CodeReviewCreateRequest,
+    CodeReviewCreateResponse,
     CodeReviewCommentItemResponse,
     CodeReviewFindingItemResponse,
     CodeReviewFindingsResponse,
@@ -20,6 +23,53 @@ from app.schemas.code_review_workspace import (
 from app.services.github_integration import GitHubClient, GitHubIntegrationError
 
 router = APIRouter(prefix="/code-reviews", tags=["code-reviews"])
+
+
+@router.post("", response_model=CodeReviewCreateResponse, status_code=status.HTTP_201_CREATED)
+async def create_code_review(
+    payload: CodeReviewCreateRequest,
+    db: Session = Depends(get_db),
+) -> CodeReviewCreateResponse:
+    row = db.execute(
+        select(PullRequest, Repository)
+        .join(Repository, Repository.id == PullRequest.repository_id)
+        .where(PullRequest.id == payload.pull_request_id)
+    ).first()
+
+    if row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pull request not found")
+
+    pull_request, repository = row
+
+    if repository.id != payload.repository_id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Repository does not match pull request")
+
+    if pull_request.number != payload.pull_request_number:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Pull request number does not match")
+
+    if pull_request.base_sha != payload.base_sha or pull_request.head_sha != payload.head_sha:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Pull request SHA is outdated. Please sync and retry")
+
+    review = CodeReview(
+        pull_request_id=pull_request.id,
+        requested_by_user_id=repository.owner_id,
+        status=ReviewStatus.PENDING,
+        summary=f"AI review requested for PR #{pull_request.number}",
+        total_findings=0,
+    )
+    db.add(review)
+    db.commit()
+    db.refresh(review)
+
+    return CodeReviewCreateResponse(
+        review_id=str(review.id),
+        repository_id=str(repository.id),
+        pull_request_id=str(pull_request.id),
+        pull_request_number=pull_request.number,
+        status=review.status.value.upper(),
+        base_sha=pull_request.base_sha,
+        head_sha=pull_request.head_sha,
+    )
 
 
 @router.get("/findings", response_model=CodeReviewFindingsResponse)

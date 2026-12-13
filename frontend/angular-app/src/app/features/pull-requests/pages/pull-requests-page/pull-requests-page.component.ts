@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
 import { PullRequestItem } from '../../models/pull-request.model';
 import { PullRequestDataService } from '../../services/pull-request-data.service';
@@ -14,6 +15,7 @@ import { PullRequestDataService } from '../../services/pull-request-data.service
 })
 export class PullRequestsPageComponent implements OnInit {
     private readonly pullRequestDataService = inject(PullRequestDataService);
+    private readonly router = inject(Router);
 
     readonly pullRequests = this.pullRequestDataService.pullRequests;
 
@@ -21,6 +23,8 @@ export class PullRequestsPageComponent implements OnInit {
     readonly lastSyncedAt = signal<Date>(new Date());
     readonly expandedIds = signal<string[]>([]);
     readonly syncInProgress = signal<boolean>(false);
+    readonly runningReviewIds = signal<string[]>([]);
+    readonly actionMessage = signal<{ type: 'info' | 'error' | 'success'; text: string } | null>(null);
 
     readonly loading = this.pullRequestDataService.loading;
     readonly error = this.pullRequestDataService.error;
@@ -136,6 +140,65 @@ export class PullRequestsPageComponent implements OnInit {
         }
 
         this.authorFilter.set('ALL');
+    }
+
+    async runAiReview(item: PullRequestItem): Promise<void> {
+        if (this.isReviewCreating(item.id)) {
+            return;
+        }
+
+        this.actionMessage.set({
+            type: 'info',
+            text: `Creating AI review for PR #${item.number}...`,
+        });
+        this.runningReviewIds.set([...this.runningReviewIds(), item.id]);
+
+        try {
+            const result = await this.pullRequestDataService.createAiReview({
+                repositoryId: item.repositoryId,
+                pullRequestId: item.id,
+                pullRequestNumber: item.number,
+                baseSha: item.baseSha,
+                headSha: item.headSha,
+            });
+
+            this.actionMessage.set({
+                type: 'success',
+                text: `AI review created (status: ${result.status?.toLowerCase() ?? 'pending'}). Opening Code Reviews...`,
+            });
+
+            await this.pullRequestDataService.loadFromBackend();
+            await this.router.navigate(['/code-reviews'], {
+                queryParams: {
+                    pullRequestId: item.id,
+                    reviewId: result.reviewId,
+                },
+            });
+        } catch {
+            this.actionMessage.set({
+                type: 'error',
+                text: `Failed to create AI review for PR #${item.number}. Please sync and try again.`,
+            });
+        } finally {
+            this.runningReviewIds.set(this.runningReviewIds().filter((id: string) => id !== item.id));
+        }
+    }
+
+    isReviewCreating(id: string): boolean {
+        return this.runningReviewIds().includes(id);
+    }
+
+    getReviewStatusLabel(item: PullRequestItem): string {
+        return item.latestReviewStatus ?? 'NOT_STARTED';
+    }
+
+    getReviewStatusClass(item: PullRequestItem): string {
+        const status = item.latestReviewStatus;
+        if (!status) {
+            return 'idle';
+        }
+
+        return status.toLowerCase();
     }
 
     formatDuration(seconds: number): string {

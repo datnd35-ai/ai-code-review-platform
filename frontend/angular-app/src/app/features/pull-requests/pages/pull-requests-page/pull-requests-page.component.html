@@ -57,6 +57,13 @@
         <p>◷ Last updated: {{ lastUpdatedLabel() }}</p>
     </section>
 
+    @if (actionMessage()) {
+    <section class="state-banner" [class.error]="actionMessage()!.type === 'error'"
+        [class.success]="actionMessage()!.type === 'success'" role="status">
+        <p>{{ actionMessage()!.text }}</p>
+    </section>
+    }
+
     @if (syncing() && pullRequests().length > 0) {
     <section class="sync-loading">
         <app-loading message="Syncing pull requests data..." size="sm" [centered]="true"></app-loading>
@@ -131,6 +138,22 @@
                             <p><strong>Latest commit:</strong> {{ pr.latestCommit }}</p>
                             <p><strong>Duration:</strong> {{ formatDuration(pr.latestDurationSec) }}</p>
                             <p><strong>Updated:</strong> {{ pr.updatedAt }}</p>
+                            <p><strong>AI Review Status:</strong>
+                                <span class="status-pill" [class.pending]="getReviewStatusClass(pr) === 'pending'"
+                                    [class.running]="getReviewStatusClass(pr) === 'running'"
+                                    [class.completed]="getReviewStatusClass(pr) === 'completed'"
+                                    [class.failed]="getReviewStatusClass(pr) === 'failed'"
+                                    [class.idle]="getReviewStatusClass(pr) === 'idle'">
+                                    {{ getReviewStatusLabel(pr) }}
+                                </span>
+                            </p>
+                            <div class="detail-actions">
+                                <button type="button" class="ghost" (click)="runAiReview(pr)"
+                                    [disabled]="isReviewCreating(pr.id)">
+                                    <span aria-hidden="true">◆</span>
+                                    {{ isReviewCreating(pr.id) ? 'Running AI Review...' : 'Run AI Review' }}
+                                </button>
+                            </div>
                         </div>
                     </td>
                 </tr>

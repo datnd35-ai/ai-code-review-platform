@@ -4,13 +4,18 @@ import { PullRequestItem } from '../models/pull-request.model';
 
 interface PullRequestApiItem {
     id: string;
+    repository_id: string;
     number: number;
     title: string;
     repository: string;
     author: string;
     state: string;
+    base_sha: string;
+    head_sha: string;
     latest_run_title: string;
     latest_commit: string;
+    latest_review_id: string | null;
+    latest_review_status: string | null;
     latest_duration_sec: number;
     result_passed: number;
     result_failed: number;
@@ -26,6 +31,24 @@ interface PullRequestListApiResponse {
 interface PullRequestSyncApiResponse {
     repositories_synced: number;
     pull_requests_synced: number;
+}
+
+export interface CreateAiReviewPayload {
+    repositoryId: string;
+    pullRequestId: string;
+    pullRequestNumber: number;
+    baseSha: string;
+    headSha: string;
+}
+
+export interface CreateAiReviewResult {
+    reviewId: string;
+    status: PullRequestItem['latestReviewStatus'];
+}
+
+interface CreateAiReviewApiResponse {
+    review_id: string;
+    status: string;
 }
 
 interface PullRequestSummary {
@@ -46,6 +69,33 @@ export class PullRequestDataService {
     readonly pullRequests = signal<PullRequestItem[]>([]);
     readonly loading = signal<boolean>(false);
     readonly error = signal<string | null>(null);
+
+    async createAiReview(payload: CreateAiReviewPayload): Promise<CreateAiReviewResult> {
+        const backendApiUrl = this.resolveBackendApiUrl('/api/v1/code-reviews');
+        const response = await fetch(backendApiUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                repository_id: payload.repositoryId,
+                pull_request_id: payload.pullRequestId,
+                pull_request_number: payload.pullRequestNumber,
+                base_sha: payload.baseSha,
+                head_sha: payload.headSha,
+            }),
+        });
+
+        if (!response.ok) {
+            throw new Error(`Failed to create AI review: ${response.status}`);
+        }
+
+        const created = (await response.json()) as CreateAiReviewApiResponse;
+        return {
+            reviewId: created.review_id,
+            status: this.toReviewStatus(created.status),
+        };
+    }
 
     async syncFromBackend(): Promise<PullRequestSyncApiResponse | null> {
         try {
@@ -134,13 +184,18 @@ export class PullRequestDataService {
     private mapPullRequest(item: PullRequestApiItem): PullRequestItem {
         return {
             id: item.id,
+            repositoryId: item.repository_id,
             number: item.number,
             title: item.title,
             repository: item.repository,
             author: item.author,
             state: item.state.toUpperCase() as PullRequestItem['state'],
+            baseSha: item.base_sha,
+            headSha: item.head_sha,
             latestRunTitle: item.latest_run_title,
             latestCommit: item.latest_commit,
+            latestReviewId: item.latest_review_id,
+            latestReviewStatus: this.toReviewStatus(item.latest_review_status),
             latestDurationSec: item.latest_duration_sec,
             resultPassed: item.result_passed,
             resultFailed: item.result_failed,
@@ -148,6 +203,19 @@ export class PullRequestDataService {
             resultSkipped: item.result_skipped,
             updatedAt: item.updated_at,
         };
+    }
+
+    private toReviewStatus(value: string | null): PullRequestItem['latestReviewStatus'] {
+        if (!value) {
+            return null;
+        }
+
+        const normalized = value.toUpperCase();
+        if (normalized === 'PENDING' || normalized === 'RUNNING' || normalized === 'COMPLETED' || normalized === 'FAILED') {
+            return normalized;
+        }
+
+        return null;
     }
 
     private resolveBackendApiUrl(path: string): string {

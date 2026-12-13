@@ -39,7 +39,11 @@ class CodeReview(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         index=True,
     )
     status: Mapped[ReviewStatus] = mapped_column(
-        Enum(ReviewStatus, name="review_status"),
+        Enum(
+            ReviewStatus,
+            name="review_status",
+            values_callable=lambda enum_class: [member.value for member in enum_class],
+        ),
         default=ReviewStatus.PENDING,
         nullable=False,
     )

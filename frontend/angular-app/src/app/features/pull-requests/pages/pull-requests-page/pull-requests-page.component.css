@@ -129,6 +129,37 @@ select {
   font-size: 0.8rem;
 }
 
+.state-banner {
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-paper));
+  padding: 0.6rem 0.75rem;
+}
+
+.state-banner p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.state-banner.error {
+  border-color: color-mix(in srgb, var(--bad) 35%, transparent);
+  background: color-mix(in srgb, var(--bad) 8%, var(--surface-paper));
+}
+
+.state-banner.error p {
+  color: var(--bad);
+}
+
+.state-banner.success {
+  border-color: color-mix(in srgb, var(--ok) 35%, transparent);
+  background: color-mix(in srgb, var(--ok) 8%, var(--surface-paper));
+}
+
+.state-banner.success p {
+  color: var(--ok);
+}
+
 .sync-loading {
   border: 1px solid color-mix(in srgb, var(--rule) 45%, transparent);
   border-radius: 4px;
@@ -294,6 +325,49 @@ th {
   margin: 0;
   color: var(--text-muted);
   font-size: 0.8rem;
+}
+
+.status-pill {
+  border: none;
+  background: color-mix(in srgb, var(--surface-raised) 72%, transparent);
+  border-radius: 999px;
+  padding: 0.2rem 0.52rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+}
+
+.status-pill.pending {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 10%, var(--surface-paper));
+}
+
+.status-pill.running {
+  color: var(--accent-fg);
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface-paper));
+}
+
+.status-pill.completed {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 10%, var(--surface-paper));
+}
+
+.status-pill.failed {
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, var(--surface-paper));
+}
+
+.detail-actions {
+  grid-column: 1 / -1;
+  margin-top: 0.35rem;
+}
+
+.detail-actions .ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 @media (max-width: 980px) {

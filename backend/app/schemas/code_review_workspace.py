@@ -1,3 +1,5 @@
+import uuid
+
 from pydantic import BaseModel
 
 
@@ -42,3 +44,21 @@ class PullRequestChangeDetailResponse(BaseModel):
     pull_request_number: int
     pull_request_title: str
     files: list[PullRequestFileChangeResponse]
+
+
+class CodeReviewCreateRequest(BaseModel):
+    repository_id: uuid.UUID
+    pull_request_id: uuid.UUID
+    pull_request_number: int
+    base_sha: str
+    head_sha: str
+
+
+class CodeReviewCreateResponse(BaseModel):
+    review_id: str
+    repository_id: str
+    pull_request_id: str
+    pull_request_number: int
+    status: str
+    base_sha: str
+    head_sha: str

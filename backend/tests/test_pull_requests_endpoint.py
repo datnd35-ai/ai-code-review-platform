@@ -53,6 +53,7 @@ def test_list_pull_requests_returns_real_db_data() -> None:
             title="Improve timeout handling",
             author_username="alice",
             state=PullRequestState.OPEN,
+            base_sha="1234567890abcdef",
             head_sha="abcdef1234567890",
             base_branch="main",
         )
@@ -72,6 +73,7 @@ def test_list_pull_requests_returns_real_db_data() -> None:
         latest_review.updated_at = updated_at
         db.add(latest_review)
         db.commit()
+        repository_id = str(repository.id)
 
     def override_get_db():
         db: Session = TestingSessionLocal()
@@ -97,9 +99,13 @@ def test_list_pull_requests_returns_real_db_data() -> None:
     assert item["number"] == 42
     assert item["title"] == "Improve timeout handling"
     assert item["repository"] == "backend"
+    assert item["repository_id"] == repository_id
     assert item["author"] == "alice"
     assert item["state"] == "OPEN"
+    assert item["base_sha"] == "1234567890abcdef"
+    assert item["head_sha"] == "abcdef1234567890"
     assert item["latest_commit"] == "#abcdef1"
+    assert item["latest_review_status"] == "COMPLETED"
     assert item["latest_duration_sec"] == 25
     assert item["result_passed"] == 1
     assert item["result_failed"] == 0

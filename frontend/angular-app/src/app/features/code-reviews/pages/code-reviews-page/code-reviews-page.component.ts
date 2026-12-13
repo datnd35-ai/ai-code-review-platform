@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 
 import { LoadingComponent } from '../../../../shared/components/loading/loading.component';
 import { PullRequestChangeComment, PullRequestChangeDetail, ReviewFinding } from '../../models/code-review.model';
@@ -27,6 +28,7 @@ interface DiffRow {
 })
 export class CodeReviewsPageComponent implements OnInit {
     private readonly codeReviewDataService = inject(CodeReviewDataService);
+    private readonly route = inject(ActivatedRoute);
 
     readonly query = signal<string>('');
     readonly severityFilter = signal<'ALL' | ReviewFinding['severity']>('ALL');
@@ -42,6 +44,7 @@ export class CodeReviewsPageComponent implements OnInit {
     readonly selectedFindingId = signal<string | null>(null);
     readonly selectedChangeDetail = signal<PullRequestChangeDetail | null>(null);
     readonly selectedDiffRows = signal<DiffRow[]>([]);
+    readonly targetPullRequestId = signal<string | null>(null);
 
     readonly repositories = computed(() =>
         [...new Set(this.findings().map((finding: ReviewFinding) => finding.repository))].sort(),
@@ -80,6 +83,7 @@ export class CodeReviewsPageComponent implements OnInit {
     });
 
     async ngOnInit(): Promise<void> {
+        this.targetPullRequestId.set(this.route.snapshot.queryParamMap.get('pullRequestId'));
         await this.reloadFindings();
     }
 
@@ -141,8 +145,14 @@ export class CodeReviewsPageComponent implements OnInit {
         try {
             const findings = await this.codeReviewDataService.loadFindings();
             this.findings.set(findings);
+
             if (findings.length > 0 && !this.selectedFindingId()) {
-                await this.openFindingDetail(findings[0]);
+                const targetPullRequestId = this.targetPullRequestId();
+                const preferredFinding = targetPullRequestId
+                    ? findings.find((finding) => finding.pullRequestId === targetPullRequestId) ?? findings[0]
+                    : findings[0];
+
+                await this.openFindingDetail(preferredFinding);
             }
         } catch {
             this.error.set('Failed to load real code review findings from backend.');
