@@ -194,12 +194,12 @@ Các test liên quan đến phần code thay đổi.
 Ví dụ:
 
 ```ts
-describe('getUser', () => {
-  it('should return user when found', async () => {
+describe("getUser", () => {
+  it("should return user when found", async () => {
     // ...
   });
 
-  it('should handle user not found', async () => {
+  it("should handle user not found", async () => {
     // ...
   });
 });
@@ -267,9 +267,7 @@ Ví dụ dữ liệu thực tế:
     "src/users/user.repository.ts",
     "src/users/user.entity.ts"
   ],
-  "test_files": [
-    "src/users/user.service.spec.ts"
-  ],
+  "test_files": ["src/users/user.service.spec.ts"],
   "project_guidelines": [
     "Use strict TypeScript",
     "Handle null values",
