@@ -125,6 +125,11 @@
   color: var(--warn);
 }
 
+.status-pill[data-status='disabled'] {
+  border-color: color-mix(in srgb, var(--bad) 60%, var(--surface-paper));
+  color: var(--bad);
+}
+
 .provider-meta,
 .provider-model {
   margin: 0;
@@ -160,6 +165,16 @@
 .btn.primary {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--text-ink));
   background: color-mix(in srgb, var(--accent) 24%, var(--surface-paper));
+}
+
+.btn.danger {
+  border-color: color-mix(in srgb, var(--bad) 65%, var(--surface-paper));
+  color: var(--bad);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .modal-backdrop {

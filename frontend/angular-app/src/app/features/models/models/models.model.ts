@@ -1,4 +1,4 @@
-export type ProviderStatus = 'unconfigured' | 'configured' | 'enabled';
+export type ProviderStatus = 'unconfigured' | 'configured' | 'enabled' | 'disabled';
 export type ProviderGroup = 'model_makers' | 'inference_platforms' | 'on_this_computer';
 
 export interface ProviderFieldState {

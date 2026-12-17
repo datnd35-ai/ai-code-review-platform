@@ -119,8 +119,8 @@ export class ModelsService {
             const response = await this.postProvider(payload);
             this.settings.set(this.mapSettings(response.settings));
             this.providers.set(response.providers.map((item) => this.mapProvider(item)));
-        } catch {
-            this.error.set('Failed to save provider settings.');
+        } catch (error) {
+            this.error.set(error instanceof Error ? error.message : 'Failed to save provider settings.');
         }
     }
 
@@ -176,7 +176,8 @@ export class ModelsService {
         });
 
         if (!response.ok) {
-            throw new Error(`Failed to save provider settings: ${response.status}`);
+            const detail = await this.readErrorDetail(response);
+            throw new Error(detail || `Failed to save provider settings: ${response.status}`);
         }
 
         return (await response.json()) as ProviderUpsertApiResponse;
@@ -205,16 +206,19 @@ export class ModelsService {
 
     private mapProvider(item: ProviderApiItem): ModelProvider {
         const normalizedStatus = item.status.toLowerCase();
+        const status =
+            normalizedStatus === 'enabled' ||
+                normalizedStatus === 'configured' ||
+                normalizedStatus === 'disabled'
+                ? normalizedStatus
+                : 'unconfigured';
 
         return {
             provider: item.provider,
             label: item.label,
             providerGroup: this.mapProviderGroup(item.provider_group),
             requiresApiKey: item.requires_api_key,
-            status:
-                normalizedStatus === 'enabled' || normalizedStatus === 'configured'
-                    ? normalizedStatus
-                    : 'unconfigured',
+            status,
             disabled: item.disabled,
             current: item.current,
             model: item.model,
@@ -271,5 +275,14 @@ export class ModelsService {
         }
 
         return normalizedPath;
+    }
+
+    private async readErrorDetail(response: Response): Promise<string | null> {
+        try {
+            const payload = (await response.json()) as { detail?: string };
+            return payload.detail?.trim() || null;
+        } catch {
+            return null;
+        }
     }
 }

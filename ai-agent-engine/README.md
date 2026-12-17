@@ -48,3 +48,17 @@ src/agent_engine/
 - `AI_LLM_MAX_RETRIES` (default: `2`)
 
 Nếu không có `OPENAI_API_KEY`, engine sẽ dùng fallback heuristic reviewers để vẫn chạy được local/dev.
+
+## Langfuse tracing (optional)
+
+Project đã tích hợp sẵn auto-instrumentation cho OpenAI calls qua `langfuse.openai`.
+
+Chỉ cần set thêm:
+
+- `LANGFUSE_PUBLIC_KEY`
+- `LANGFUSE_SECRET_KEY`
+- `LANGFUSE_HOST` (ví dụ: `https://jp.cloud.langfuse.com`)
+
+`LANGFUSE_BASE_URL` vẫn được hỗ trợ để tương thích cũ (engine sẽ tự map sang `LANGFUSE_HOST` nếu chưa set).
+
+Khi có đủ `LANGFUSE_PUBLIC_KEY` + `LANGFUSE_SECRET_KEY`, `OpenAIProvider` sẽ tự chuyển sang Langfuse wrapper để mọi lần gọi LLM xuất hiện trong mục Tracing của Langfuse.

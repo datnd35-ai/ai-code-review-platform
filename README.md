@@ -40,6 +40,12 @@ ai-code-review-platform/
 1. Copy biến môi trường:
    - `cp .env.example .env`
 2. Chỉnh secret/password theo môi trường local.
+3. Cấu hình LLM tại UI **Setup > Models** (API key + model lưu trong DB, worker tự đọc). Không cần `OPENAI_API_KEY` trong `.env`.
+4. Nếu muốn bật AI tracing với Langfuse, thêm các biến vào `.env`:
+   - `LANGFUSE_PUBLIC_KEY`
+   - `LANGFUSE_SECRET_KEY`
+   - `LANGFUSE_HOST` (ví dụ `https://jp.cloud.langfuse.com`)
+   - (tuỳ chọn, tương thích cũ) `LANGFUSE_BASE_URL`
 
 ### 3.2 Chạy hệ thống
 
@@ -88,3 +94,11 @@ docker compose down --remove-orphans
 - [x] Tài liệu kiến trúc và lệnh phát triển ban đầu
 
 # ai-code-review-platform
+
+# update docker
+
+docker compose ps
+
+# RUN BACKEND
+
+`docker compose up --build -d backend`

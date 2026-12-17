@@ -41,11 +41,19 @@ class ReviewFinding(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     file_path: Mapped[str] = mapped_column(String(1000), nullable=False)
     line_number: Mapped[int] = mapped_column(Integer, nullable=False)
     severity: Mapped[FindingSeverity] = mapped_column(
-        Enum(FindingSeverity, name="finding_severity"),
+        Enum(
+            FindingSeverity,
+            name="finding_severity",
+            values_callable=lambda enum_class: [member.value for member in enum_class],
+        ),
         nullable=False,
     )
     category: Mapped[FindingCategory] = mapped_column(
-        Enum(FindingCategory, name="finding_category"),
+        Enum(
+            FindingCategory,
+            name="finding_category",
+            values_callable=lambda enum_class: [member.value for member in enum_class],
+        ),
         nullable=False,
     )
     title: Mapped[str] = mapped_column(String(255), nullable=False)

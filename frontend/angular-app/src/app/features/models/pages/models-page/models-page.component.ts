@@ -40,6 +40,7 @@ export class ModelsPageComponent {
 
     readonly isModalOpen = signal<boolean>(false);
     readonly selectedProvider = signal<ModelProvider | null>(null);
+    readonly pendingProviderAction = signal<string | null>(null);
 
     formState: ProviderFormState = {
         key: '',
@@ -100,6 +101,10 @@ export class ModelsPageComponent {
             return 'current';
         }
 
+        if (provider.status === 'disabled') {
+            return 'disabled';
+        }
+
         if (provider.status === 'enabled') {
             return 'enabled';
         }
@@ -114,5 +119,58 @@ export class ModelsPageComponent {
     providerLogo(provider: string): string {
         const fileName = this.logoByProvider[provider] ?? 'openrouter.svg';
         return `/assets/provider-logos/${fileName}`;
+    }
+
+    providerActionPending(provider: ModelProvider): boolean {
+        return this.pendingProviderAction() === provider.provider;
+    }
+
+    async setProviderActive(provider: ModelProvider): Promise<void> {
+        if (provider.current || provider.disabled) {
+            return;
+        }
+
+        this.pendingProviderAction.set(provider.provider);
+        try {
+            await this.modelsService.upsertProvider({
+                provider: provider.provider,
+                activate: true,
+            });
+        } finally {
+            this.pendingProviderAction.set(null);
+        }
+    }
+
+    async disableProvider(provider: ModelProvider): Promise<void> {
+        if (provider.disabled) {
+            return;
+        }
+
+        this.pendingProviderAction.set(provider.provider);
+        try {
+            await this.modelsService.upsertProvider({
+                provider: provider.provider,
+                disabled: true,
+            });
+        } finally {
+            this.pendingProviderAction.set(null);
+        }
+    }
+
+    async enableProvider(provider: ModelProvider): Promise<void> {
+        if (!provider.disabled) {
+            return;
+        }
+
+        this.pendingProviderAction.set(provider.provider);
+        try {
+            await this.modelsService.upsertProvider({
+                provider: provider.provider,
+                disabled: false,
+                activate: false,
+            });
+        } finally {
+            this.pendingProviderAction.set(null);
+        }
     }
 }

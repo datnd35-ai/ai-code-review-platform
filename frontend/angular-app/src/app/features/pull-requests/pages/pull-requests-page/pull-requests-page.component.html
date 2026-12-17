@@ -110,6 +110,20 @@
                                     <span class="state" [class.draft]="pr.state === 'CLOSED'"
                                         [class.merged]="pr.state === 'MERGED'">{{ pr.state }}</span>
                                 </p>
+                                <div class="row-actions">
+                                    <button type="button" class="ghost" (click)="runAiReview(pr)"
+                                        [disabled]="isReviewCreating(pr.id)">
+                                        <span aria-hidden="true">◆</span>
+                                        {{ isReviewCreating(pr.id) ? 'Running AI Review...' : 'Run AI Review' }}
+                                    </button>
+                                    <span class="status-pill" [class.pending]="getReviewStatusClass(pr) === 'pending'"
+                                        [class.running]="getReviewStatusClass(pr) === 'running'"
+                                        [class.completed]="getReviewStatusClass(pr) === 'completed'"
+                                        [class.failed]="getReviewStatusClass(pr) === 'failed'"
+                                        [class.idle]="getReviewStatusClass(pr) === 'idle'">
+                                        {{ getReviewStatusLabel(pr) }}
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </td>

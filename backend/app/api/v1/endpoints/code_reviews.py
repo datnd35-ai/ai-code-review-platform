@@ -1,5 +1,6 @@
-from datetime import timezone
+from datetime import UTC, datetime
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -12,9 +13,9 @@ from app.models.github_import_option import GitHubImportOption
 from app.models.pull_request import PullRequest, PullRequestState
 from app.models.repository import Repository
 from app.schemas.code_review_workspace import (
+    CodeReviewCommentItemResponse,
     CodeReviewCreateRequest,
     CodeReviewCreateResponse,
-    CodeReviewCommentItemResponse,
     CodeReviewFindingItemResponse,
     CodeReviewFindingsResponse,
     PullRequestChangeDetailResponse,
@@ -102,7 +103,7 @@ async def list_code_review_findings(db: Session = Depends(get_db)) -> CodeReview
             client = GitHubClient(base_url=api_url, personal_access_token=account.access_token_encrypted)
             files = await client.list_pull_request_files(repository.full_name, pull_request.number)
             comments = await client.list_pull_request_review_comments(repository.full_name, pull_request.number)
-        except GitHubIntegrationError:
+        except (GitHubIntegrationError, httpx.HTTPError):
             continue
 
         comments_by_path: dict[str, list[dict]] = {}
@@ -126,7 +127,7 @@ async def list_code_review_findings(db: Session = Depends(get_db)) -> CodeReview
                     title=f"Review PR #{pull_request.number}: {pull_request.title}",
                     severity="SUGGESTION",
                     status="RESOLVED" if pull_request.state == PullRequestState.MERGED else "OPEN",
-                    updated_at=pull_request.updated_at.astimezone(timezone.utc).isoformat(),
+                    updated_at=_to_utc_iso(pull_request.updated_at),
                 )
             )
             continue
@@ -154,7 +155,7 @@ async def list_code_review_findings(db: Session = Depends(get_db)) -> CodeReview
                     title=f"Review changed file {file_path} in PR #{pull_request.number}",
                     severity="WARNING" if first_comment is not None else "SUGGESTION",
                     status="RESOLVED" if pull_request.state == PullRequestState.MERGED else "OPEN",
-                    updated_at=pull_request.updated_at.astimezone(timezone.utc).isoformat(),
+                    updated_at=_to_utc_iso(pull_request.updated_at),
                 )
             )
 
@@ -263,3 +264,9 @@ def _resolve_account_api_url(db: Session, account: GitHubAccount) -> str:
         return option.github_api_url
 
     return settings.github_api_url
+
+
+def _to_utc_iso(value: datetime) -> str:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=UTC).isoformat()
+    return value.astimezone(UTC).isoformat()

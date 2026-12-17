@@ -207,10 +207,7 @@ def upsert_provider(
 
     if payload.disabled is not None:
         if payload.disabled and config.is_current:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Cannot disable current provider",
-            )
+            config.is_current = False
         config.is_disabled = payload.disabled
         db.commit()
         settings, providers = _build_settings_and_provider_list(db)
@@ -377,10 +374,10 @@ def _build_settings_and_provider_list(
 
 
 def _derive_provider_status(*, configured: bool, disabled: bool) -> str:
+    if disabled:
+        return "disabled"
     if not configured:
         return "unconfigured"
-    if disabled:
-        return "configured"
     return "enabled"
 
 

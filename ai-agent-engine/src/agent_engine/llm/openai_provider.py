@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import importlib
+import os
 import time
 
 from agent_engine.llm.provider import LLMResponse, LLMUsage
@@ -16,14 +17,19 @@ class OpenAIProvider:
         model: str = "gpt-4o-mini",
         timeout_seconds: float = 30.0,
         max_retries: int = 2,
+        base_url: str | None = None,
     ) -> None:
-        try:
-            openai_module = importlib.import_module("openai")
-            OpenAI = getattr(openai_module, "OpenAI")
-        except (ImportError, AttributeError) as exc:
-            raise RuntimeError("openai package is required for OpenAIProvider") from exc
+        _ensure_langfuse_host_env()
+        _validate_langfuse_credentials_if_present()
+        OpenAI, backend_name = _resolve_openai_client(enable_langfuse=_langfuse_env_available())
 
-        self._client = OpenAI(api_key=api_key, timeout=timeout_seconds)
+        client_kwargs: dict[str, object] = {"api_key": api_key, "timeout": timeout_seconds}
+        if base_url:
+            client_kwargs["base_url"] = base_url
+
+        self._client = OpenAI(**client_kwargs)
+        self._openai_backend = backend_name
+        self.langfuse_enabled = backend_name == "langfuse.openai"
         self.model = model
         self.timeout_seconds = timeout_seconds
         self.max_retries = max_retries
@@ -71,6 +77,91 @@ class OpenAIProvider:
                 time.sleep(min(0.5 * (2**attempt), 2.0))
 
         raise RuntimeError(f"OpenAI request failed after retries: {last_error}") from last_error
+
+
+def _langfuse_env_available() -> bool:
+    return bool(_normalized_env("LANGFUSE_PUBLIC_KEY") and _normalized_env("LANGFUSE_SECRET_KEY"))
+
+
+def _ensure_langfuse_host_env() -> None:
+    """Backward-compatible alias for Langfuse endpoint env var.
+
+    Langfuse SDK reads LANGFUSE_HOST. Some project docs and env files historically
+    used LANGFUSE_BASE_URL, so we map it automatically when HOST is not provided.
+    """
+
+    host = _normalized_env("LANGFUSE_HOST")
+    if host:
+        os.environ["LANGFUSE_HOST"] = host
+        return
+
+    base_url = _normalized_env("LANGFUSE_BASE_URL")
+    if base_url:
+        os.environ["LANGFUSE_HOST"] = base_url
+
+
+def _validate_langfuse_credentials_if_present() -> None:
+    public_key = _normalized_env("LANGFUSE_PUBLIC_KEY")
+    secret_key = _normalized_env("LANGFUSE_SECRET_KEY")
+
+    if not public_key and not secret_key:
+        return
+
+    if not public_key or not secret_key:
+        raise RuntimeError(
+            "Both LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY must be configured together.",
+        )
+
+    # Langfuse key formats can vary by generation flow/version.
+    # Accept both legacy/public-key prefixes and project-scoped IDs shown in
+    # the Langfuse UI onboarding flow.
+    if not (
+        public_key.startswith("pk-lf-")
+        or public_key.startswith("pk-")
+        or public_key.startswith("cm")
+    ):
+        raise RuntimeError(
+            "LANGFUSE_PUBLIC_KEY looks invalid. Expected a value from Langfuse API keys "
+            "(commonly starting with 'pk-lf-' or 'cm').",
+        )
+
+    if not secret_key.startswith("sk-lf-"):
+        raise RuntimeError("LANGFUSE_SECRET_KEY is invalid. It must start with 'sk-lf-'.")
+
+    os.environ["LANGFUSE_PUBLIC_KEY"] = public_key
+    os.environ["LANGFUSE_SECRET_KEY"] = secret_key
+
+
+def _normalized_env(name: str) -> str:
+    value = os.getenv(name)
+    if value is None:
+        return ""
+    return value.strip().strip('"').strip("'")
+
+
+def _resolve_openai_client(*, enable_langfuse: bool) -> tuple[type, str]:
+    module_candidates = ["langfuse.openai", "openai"] if enable_langfuse else ["openai"]
+    last_error: Exception | None = None
+
+    for module_name in module_candidates:
+        try:
+            module = importlib.import_module(module_name)
+        except ImportError as exc:
+            last_error = exc
+            continue
+
+        openai_cls = getattr(module, "OpenAI", None)
+        if openai_cls is None:
+            openai_submodule = getattr(module, "openai", None)
+            openai_cls = getattr(openai_submodule, "OpenAI", None)
+
+        if openai_cls is not None:
+            return openai_cls, module_name
+
+    if last_error is None:
+        raise RuntimeError("openai package is required for OpenAIProvider")
+
+    raise RuntimeError("openai package is required for OpenAIProvider") from last_error
 
 
 __all__ = ["OpenAIProvider"]

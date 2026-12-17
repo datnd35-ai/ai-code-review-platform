@@ -258,6 +258,23 @@ th {
   text-decoration: none;
 }
 
+.row-actions {
+  margin-top: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.row-actions .ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 28px;
+  padding: 0 0.55rem;
+  font-size: 0.68rem;
+}
+
 .state {
   color: var(--ok);
   font-weight: 600;

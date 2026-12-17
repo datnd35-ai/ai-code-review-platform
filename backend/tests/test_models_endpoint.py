@@ -59,8 +59,17 @@ def test_models_provider_setup_and_catalog() -> None:
                 "disabled": True,
             },
         )
-        assert disable_current.status_code == 400
-        assert disable_current.json()["detail"] == "Cannot disable current provider"
+        assert disable_current.status_code == 200
+        disable_payload = disable_current.json()
+        assert disable_payload["settings"]["provider"] is None
+        openai_after_disable = next(
+            item
+            for item in disable_payload["providers"]
+            if item["provider"] == "openai"
+        )
+        assert openai_after_disable["disabled"] is True
+        assert openai_after_disable["current"] is False
+        assert openai_after_disable["status"] == "disabled"
 
         catalog_response = client.get("/api/v1/models/catalog", params={"provider": "openai"})
         assert catalog_response.status_code == 200

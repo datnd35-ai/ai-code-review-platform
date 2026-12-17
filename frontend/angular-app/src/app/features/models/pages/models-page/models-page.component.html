@@ -45,6 +45,21 @@
 
                     <div class="provider-actions">
                         <button type="button" class="btn" (click)="openProviderModal(provider)">Edit</button>
+                        @if (provider.disabled) {
+                        <button type="button" class="btn" (click)="enableProvider(provider)"
+                            [disabled]="providerActionPending(provider)">
+                            Enable
+                        </button>
+                        } @else {
+                        <button type="button" class="btn danger" (click)="disableProvider(provider)"
+                            [disabled]="providerActionPending(provider)">
+                            Disable
+                        </button>
+                        }
+                        <button type="button" class="btn primary" (click)="setProviderActive(provider)"
+                            [disabled]="provider.current || provider.disabled || providerActionPending(provider)">
+                            {{ provider.current ? 'Active' : 'Set active' }}
+                        </button>
                     </div>
                 </article>
                 }
@@ -72,6 +87,21 @@
 
                     <div class="provider-actions">
                         <button type="button" class="btn" (click)="openProviderModal(provider)">Edit</button>
+                        @if (provider.disabled) {
+                        <button type="button" class="btn" (click)="enableProvider(provider)"
+                            [disabled]="providerActionPending(provider)">
+                            Enable
+                        </button>
+                        } @else {
+                        <button type="button" class="btn danger" (click)="disableProvider(provider)"
+                            [disabled]="providerActionPending(provider)">
+                            Disable
+                        </button>
+                        }
+                        <button type="button" class="btn primary" (click)="setProviderActive(provider)"
+                            [disabled]="provider.current || provider.disabled || providerActionPending(provider)">
+                            {{ provider.current ? 'Active' : 'Set active' }}
+                        </button>
                     </div>
                 </article>
                 }
