@@ -91,17 +91,20 @@ class ReviewAgent:
         if not api_key:
             return None
 
-        timeout_raw = os.getenv("AI_LLM_TIMEOUT_SECONDS", "30")
-        retries_raw = os.getenv("AI_LLM_MAX_RETRIES", "2")
+        timeout_raw = os.getenv("AI_LLM_TIMEOUT_SECONDS", "45")
+        retries_raw = os.getenv("AI_LLM_MAX_RETRIES", "1")
+        retry_on_timeout_raw = os.getenv("AI_LLM_RETRY_ON_TIMEOUT", "false")
 
-        timeout_seconds = _safe_float(timeout_raw, default=30.0)
-        max_retries = _safe_int(retries_raw, default=2)
+        timeout_seconds = _safe_float(timeout_raw, default=45.0)
+        max_retries = _safe_int(retries_raw, default=1)
+        retry_on_timeout = _safe_bool(retry_on_timeout_raw, default=False)
 
         return OpenAIProvider(
             api_key=api_key,
             model=model_name or os.getenv("AI_LLM_MODEL", "gpt-4o-mini"),
             timeout_seconds=timeout_seconds,
             max_retries=max_retries,
+            retry_on_timeout=retry_on_timeout,
         )
 
 
@@ -117,3 +120,12 @@ def _safe_float(raw_value: str, default: float) -> float:
         return float(raw_value)
     except (TypeError, ValueError):
         return default
+
+
+def _safe_bool(raw_value: str, default: bool) -> bool:
+    normalized = str(raw_value).strip().lower()
+    if normalized in {"1", "true", "yes", "y", "on"}:
+        return True
+    if normalized in {"0", "false", "no", "n", "off"}:
+        return False
+    return default

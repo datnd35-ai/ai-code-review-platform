@@ -44,8 +44,9 @@ src/agent_engine/
 
 - `OPENAI_API_KEY` (required để bật LLM mode)
 - `AI_LLM_MODEL` (default: `gpt-4o-mini`)
-- `AI_LLM_TIMEOUT_SECONDS` (default: `30`)
-- `AI_LLM_MAX_RETRIES` (default: `2`)
+- `AI_LLM_TIMEOUT_SECONDS` (default: `45`)
+- `AI_LLM_MAX_RETRIES` (default: `1`)
+- `AI_LLM_RETRY_ON_TIMEOUT` (default: `false`)
 
 Nếu không có `OPENAI_API_KEY`, engine sẽ dùng fallback heuristic reviewers để vẫn chạy được local/dev.
 

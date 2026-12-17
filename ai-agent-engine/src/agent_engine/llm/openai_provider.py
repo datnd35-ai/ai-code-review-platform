@@ -17,6 +17,7 @@ class OpenAIProvider:
         model: str = "gpt-4o-mini",
         timeout_seconds: float = 30.0,
         max_retries: int = 2,
+        retry_on_timeout: bool = False,
         base_url: str | None = None,
     ) -> None:
         _ensure_langfuse_host_env()
@@ -33,6 +34,7 @@ class OpenAIProvider:
         self.model = model
         self.timeout_seconds = timeout_seconds
         self.max_retries = max_retries
+        self.retry_on_timeout = retry_on_timeout
 
     def generate_structured(
         self,
@@ -73,6 +75,10 @@ class OpenAIProvider:
             except Exception as exc:  # noqa: BLE001
                 last_error = exc
                 if attempt >= self.max_retries:
+                    break
+                if _is_timeout_error(exc) and not self.retry_on_timeout:
+                    break
+                if not _is_retryable_error(exc):
                     break
                 time.sleep(min(0.5 * (2**attempt), 2.0))
 
@@ -162,6 +168,44 @@ def _resolve_openai_client(*, enable_langfuse: bool) -> tuple[type, str]:
         raise RuntimeError("openai package is required for OpenAIProvider")
 
     raise RuntimeError("openai package is required for OpenAIProvider") from last_error
+
+
+def _is_timeout_error(exc: Exception) -> bool:
+    name = exc.__class__.__name__.lower()
+    message = str(exc).lower()
+    return "timeout" in name or "timed out" in message or "timeout" in message
+
+
+def _is_retryable_error(exc: Exception) -> bool:
+    """Best-effort retry classification without hard-coupling to openai exception classes."""
+
+    name = exc.__class__.__name__.lower()
+    message = str(exc).lower()
+
+    retryable_name_tokens = (
+        "timeout",
+        "ratelimit",
+        "apierror",
+        "apiconnection",
+        "serviceunavailable",
+        "internalserver",
+    )
+    if any(token in name for token in retryable_name_tokens):
+        return True
+
+    retryable_message_tokens = (
+        "rate limit",
+        "too many requests",
+        "temporarily unavailable",
+        "connection reset",
+        "connection aborted",
+        "internal server error",
+        "bad gateway",
+        "service unavailable",
+        "gateway timeout",
+        "timed out",
+    )
+    return any(token in message for token in retryable_message_tokens)
 
 
 __all__ = ["OpenAIProvider"]
