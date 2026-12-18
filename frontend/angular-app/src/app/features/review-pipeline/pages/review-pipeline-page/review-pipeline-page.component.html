@@ -1,24 +1,58 @@
 <section class="review-pipeline-page" tabindex="0" (keydown)="onKeydown($event)">
-    <header class="top">
-        <div>
-            <p class="kicker">WORKSPACE MODULE</p>
-            <h1>Review Pipeline</h1>
-            <p class="summary">Design, configure and execute AI-powered code review workflows.</p>
+    <header class="page-header">
+        <div class="title-block">
+            <p class="kicker">AI ENGINE / WORKFLOW ORCHESTRATION</p>
+            <div class="title-row">
+                <h1>Review Pipeline</h1><span class="version-tag">WORKFLOW · V1</span>
+            </div>
+            <p class="summary">Define the stages, tools and AI review steps that run against every pull request.</p>
         </div>
-
-        <div class="actions">
+        <div class="header-actions">
             <span class="status-pill" [class.running]="pipelineService.pipelineStatus() === 'running'"
                 [class.success]="pipelineService.pipelineStatus() === 'success'"
                 [class.failed]="pipelineService.pipelineStatus() === 'failed'">
-                Pipeline: {{ statusLabel() }}
+                <span class="status-indicator"></span>{{ statusLabel() }}
             </span>
-            <button type="button" class="ghost" (click)="savePipeline()">Save Pipeline</button>
-            <button type="button" class="primary" (click)="runPipeline()"
+            <button type="button" class="button-secondary" (click)="savePipeline()">Save draft</button>
+            <button type="button" class="button-primary" (click)="runPipeline()"
                 [disabled]="pipelineService.pipelineStatus() === 'running'">
-                {{ pipelineService.pipelineStatus() === 'running' ? 'Running…' : 'Run Pipeline' }}
+                <span class="play-icon">▶</span>{{ pipelineService.pipelineStatus() === 'running' ? 'Running pipeline…'
+                : 'Run pipeline' }}
             </button>
         </div>
     </header>
+
+    @let executionState = pipelineService.executionState();
+    <section class="pipeline-summary" aria-label="Pipeline summary">
+        <div class="summary-item"><span class="summary-icon trigger-icon">↗</span>
+            <div><small>TRIGGER</small><strong>Pull request event</strong><span>GitHub · Open / Sync</span></div>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-item"><span class="summary-icon nodes-icon">▦</span>
+            <div><small>WORKFLOW NODES</small><strong>{{ nodeCount() }} <em>steps</em></strong><span>{{
+                    connectionCount() }} connections</span></div>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-item"><span class="summary-icon ai-icon">✦</span>
+            <div><small>AI STAGES</small><strong>{{ aiNodeCount() }} <em>agents</em></strong><span>LLM-powered
+                    analysis</span></div>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-item"><span class="summary-icon run-icon">◷</span>
+            <div><small>LAST EXECUTION</small><strong>{{ executionState.durationMs != null ? (executionState.durationMs
+                    / 1000).toFixed(1) + 's' : 'Not run' }}</strong><span>{{ completedNodeCount() }} nodes
+                    completed</span></div>
+        </div>
+    </section>
+
+    <div class="editor-heading">
+        <div>
+            <p class="section-kicker">PIPELINE DESIGNER</p>
+            <h2>Workflow topology <span>· {{ pipelineService.nodes().length }} nodes</span></h2>
+        </div>
+        <p class="editor-note"><span class="live-dot"></span> Select a node to inspect its config and execution state
+        </p>
+    </div>
 
     <app-pipeline-toolbar [canUndo]="pipelineService.canUndo" [canRedo]="pipelineService.canRedo"
         (addNode)="openNodeLibrary()" (undo)="pipelineService.undo()" (redo)="pipelineService.redo()"
@@ -26,23 +60,24 @@
         (autoLayout)="pipelineService.autoLayout()" (executionHistory)="openExecutionHistory()" />
 
     @if (pipelineService.loading()) {
-    <section class="loading-box">
-        <app-loading message="Loading review pipeline workspace..." [centered]="true"></app-loading>
-    </section>
+    <section class="loading-box"><app-loading message="Loading review pipeline workspace..."
+            [centered]="true"></app-loading></section>
     } @else {
     <section class="workspace-grid">
         @if (pipelineService.nodeLibraryOpen()) {
-        <div class="library-column">
-            <app-node-library [templates]="pipelineService.nodeTemplates" (close)="closeNodeLibrary()"
-                (addNode)="addNode($event)" />
-        </div>
+        <div class="library-column"><app-node-library [templates]="pipelineService.nodeTemplates"
+                (close)="closeNodeLibrary()" (addNode)="addNode($event)" /></div>
         }
-
         <div class="canvas-column">
+            <div class="canvas-card-header">
+                <div><span class="canvas-label">DEFAULT REVIEW FLOW</span><span class="canvas-subtitle">PR intake →
+                        Context → Analysis → AI review → Publish</span></div><span class="canvas-badge"><span
+                        class="green-dot"></span> {{ statusLabel() }}</span>
+            </div>
             @if (pipelineService.nodes().length === 0) {
             <div class="empty-canvas">
-                <p>No nodes in this pipeline yet.</p>
-                <button type="button" class="ghost" (click)="openNodeLibrary()">Add first node</button>
+                <p>No nodes in this pipeline yet.</p><button type="button" class="button-secondary"
+                    (click)="openNodeLibrary()">Add first node</button>
             </div>
             } @else {
             <app-pipeline-canvas [nodes]="pipelineService.nodes()" [edges]="pipelineService.edges()"
@@ -52,16 +87,27 @@
                 (completeConnection)="completeConnection($event)" (nodeMove)="moveNode($event)"
                 (viewportChange)="updateViewport($event)" />
             }
+            <div class="canvas-card-footer"><span><kbd>Click</kbd> select node <span class="footer-separator">/</span>
+                    <kbd>Drag</kbd> reposition <span class="footer-separator">/</span> <kbd>Delete</kbd>
+                    remove</span><span>Auto-layout available in toolbar</span></div>
         </div>
-
-        <div class="config-column">
-            <app-node-configuration-panel [node]="pipelineService.selectedNode()" (close)="selectNode(null)"
-                (removeNode)="removeNode($event)" (updateConfig)="updateSelectedNodeConfig($event)" />
-        </div>
+        <div class="config-column"><app-node-configuration-panel [node]="pipelineService.selectedNode()"
+                (close)="selectNode(null)" (removeNode)="removeNode($event)"
+                (updateConfig)="updateSelectedNodeConfig($event)" /></div>
     </section>
     }
 
-    <app-pipeline-execution-panel [execution]="pipelineService.executionState()"
-        [runHistory]="pipelineService.runHistory()" [nodes]="pipelineService.nodes()"
-        [selectedTab]="pipelineService.executionTab()" (tabChange)="pipelineService.setExecutionTab($event)" />
+    <section class="execution-section">
+        <div class="execution-section-heading">
+            <div>
+                <p class="section-kicker">RUN OBSERVABILITY</p>
+                <h2>Execution monitor</h2>
+                <p>Inspect node-level output, timing and pipeline history.</p>
+            </div><span class="execution-state" [class.running]="pipelineService.pipelineStatus() === 'running'"><span
+                    class="status-indicator"></span>{{ statusLabel() }}</span>
+        </div>
+        <app-pipeline-execution-panel [execution]="pipelineService.executionState()"
+            [runHistory]="pipelineService.runHistory()" [nodes]="pipelineService.nodes()"
+            [selectedTab]="pipelineService.executionTab()" (tabChange)="pipelineService.setExecutionTab($event)" />
+    </section>
 </section>

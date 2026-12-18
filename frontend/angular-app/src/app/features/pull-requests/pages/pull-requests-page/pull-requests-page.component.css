@@ -21,7 +21,7 @@
   color: var(--text-faint);
 }
 
-.ghost {
+.ghost, .button-primary, .button-secondary {
   border: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
   background: var(--surface-paper);
   color: var(--text-ink);
@@ -266,7 +266,7 @@ th {
   flex-wrap: wrap;
 }
 
-.row-actions .ghost {
+.row-actions .ghost, .button-primary, .button-secondary {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -381,7 +381,7 @@ th {
   margin-top: 0.35rem;
 }
 
-.detail-actions .ghost {
+.detail-actions .ghost, .button-primary, .button-secondary {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -424,3 +424,27 @@ th {
     grid-template-columns: 1fr;
   }
 }
+
+/* Shared workspace button language: primary actions, quiet secondary actions and clear states */
+.button-primary, .button-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  padding: 0 .8rem; cursor: pointer; font-size: .75rem; font-weight: 600;
+}
+.button-primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.button-secondary { background: var(--surface-paper); color: var(--text-ink); }
+.button-primary:hover { filter: brightness(.97); }
+.button-secondary:hover, .ghost:hover { background: var(--surface-raised); }
+.button-primary:disabled, .button-secondary:disabled { opacity: .6; cursor: not-allowed; }
+.title-link { display: block; padding: 0; border: 0; background: transparent; color: var(--text-ink);
+  text-align: left; font: inherit; font-weight: 700; line-height: 1.35; cursor: pointer; }
+.title-link:hover { color: var(--accent-fg); text-decoration: underline; text-underline-offset: 3px; }
+.title-link:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.pr-number { color: var(--accent-fg); font: 600 .76rem var(--font-mono); }
+.table-shell { border: 1px solid var(--rule); border-radius: 7px; }
+th { font-weight: 600; }
+tr:hover:not(.detail-row) td { background: color-mix(in srgb, var(--surface-raised) 35%, var(--surface-paper)); }
+.expand { border-radius: 4px; font-size: 1rem; }
+.expand:hover { background: var(--surface-raised); color: var(--text-ink); }
+.detail-actions { display: flex; gap: .5rem; flex-wrap: wrap; }

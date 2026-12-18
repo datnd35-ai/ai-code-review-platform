@@ -49,38 +49,30 @@ export const routes: Routes = [
     {
         path: 'dependency-graph',
         loadComponent: () =>
-            import('./shared/pages/coming-soon-page.component').then((component) => component.ComingSoonPageComponent),
-        data: {
-            title: 'Dependency Graph',
-            description: 'Dependency graph panel đang chờ backend graph API.',
-        },
+            import('./features/dependency-graph/pages/dependency-graph-page/dependency-graph-page.component').then(
+                (component) => component.DependencyGraphPageComponent,
+            ),
     },
     {
         path: 'knowledge-memory',
         loadComponent: () =>
-            import('./shared/pages/coming-soon-page.component').then((component) => component.ComingSoonPageComponent),
-        data: {
-            title: 'Knowledge & Memory',
-            description: 'Repository memory và review memory sẽ xuất hiện ở màn này.',
-        },
+            import('./features/knowledge-memory/pages/knowledge-memory-page/knowledge-memory-page.component').then(
+                (component) => component.KnowledgeMemoryPageComponent,
+            ),
     },
     {
         path: 'tools-rules',
         loadComponent: () =>
-            import('./shared/pages/coming-soon-page.component').then((component) => component.ComingSoonPageComponent),
-        data: {
-            title: 'Tools & Rules',
-            description: 'Tool registry và validation rules dashboard đang được chuẩn bị.',
-        },
+            import('./features/tools-rules/pages/tools-rules-page/tools-rules-page.component').then(
+                (component) => component.ToolsRulesPageComponent,
+            ),
     },
     {
         path: 'traces-logs',
         loadComponent: () =>
-            import('./shared/pages/coming-soon-page.component').then((component) => component.ComingSoonPageComponent),
-        data: {
-            title: 'Traces & Logs',
-            description: 'Observability traces sẽ được đồng bộ từ backend telemetry service.',
-        },
+            import('./features/traces-logs/pages/traces-logs-page/traces-logs-page.component').then(
+                (component) => component.TracesLogsPageComponent,
+            ),
     },
     {
         path: 'usage-cost',
@@ -94,7 +86,7 @@ export const routes: Routes = [
     {
         path: 'evaluations',
         loadComponent: () =>
-            import('./shared/pages/coming-soon-page.component').then((component) => component.ComingSoonPageComponent),
+            import('./features/evaluations/pages/evaluations-page/evaluations-page.component').then((component) => component.EvaluationsPageComponent),
         data: {
             title: 'Evaluations',
             description: 'Evaluation runs chưa có endpoint public ở phase hiện tại.',

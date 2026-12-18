@@ -142,6 +142,15 @@ export class PullRequestsPageComponent implements OnInit {
         this.authorFilter.set('ALL');
     }
 
+    async openReview(item: PullRequestItem): Promise<void> {
+        if (!item.latestReviewId) {
+            return;
+        }
+        await this.router.navigate(['/code-reviews'], {
+            queryParams: { pullRequestId: item.id, reviewId: item.latestReviewId },
+        });
+    }
+
     async runAiReview(item: PullRequestItem): Promise<void> {
         if (this.isReviewCreating(item.id)) {
             return;

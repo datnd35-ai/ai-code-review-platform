@@ -100,18 +100,18 @@
                 <tr>
                     <td>
                         <div class="pr-cell">
-                            <button type="button" class="expand" (click)="toggleExpanded(pr.id)">
+                            <button type="button" class="expand" (click)="toggleExpanded(pr.id)" [attr.aria-label]="isExpanded(pr.id) ? 'Collapse pull request details' : 'Expand pull request details'" [attr.aria-expanded]="isExpanded(pr.id)">
                                 {{ isExpanded(pr.id) ? '⌄' : '›' }}
                             </button>
                             <div>
-                                <p class="title">{{ pr.title }}</p>
+                                <button type="button" class="title-link" (click)="toggleExpanded(pr.id)" [attr.aria-expanded]="isExpanded(pr.id)" title="View pull request details">{{ pr.title }}</button>
                                 <p class="meta">
-                                    <a>#{{ pr.number }}</a> opened by {{ pr.author }} ·
+                                    <span class="pr-number">#{{ pr.number }}</span> opened by {{ pr.author }} ·
                                     <span class="state" [class.draft]="pr.state === 'CLOSED'"
                                         [class.merged]="pr.state === 'MERGED'">{{ pr.state }}</span>
                                 </p>
                                 <div class="row-actions">
-                                    <button type="button" class="ghost" (click)="runAiReview(pr)"
+                                    <button type="button" class="button-primary" (click)="runAiReview(pr)"
                                         [disabled]="isReviewCreating(pr.id)">
                                         <span aria-hidden="true">◆</span>
                                         {{ isReviewCreating(pr.id) ? 'Running AI Review...' : 'Run AI Review' }}
@@ -135,10 +135,10 @@
 
                     <td>
                         <div class="results-grid">
-                            <span class="badge pass">{{ pr.resultPassed }}</span>
-                            <span class="badge fail">{{ pr.resultFailed }}</span>
-                            <span class="badge warn">{{ pr.resultWarnings }}</span>
-                            <span class="badge skip">{{ pr.resultSkipped }}</span>
+                            <span class="badge pass" title="Passed tests">✓ {{ pr.resultPassed }}</span>
+                            <span class="badge fail" title="Failed tests">× {{ pr.resultFailed }}</span>
+                            <span class="badge warn" title="Warnings">! {{ pr.resultWarnings }}</span>
+                            <span class="badge skip" title="Skipped tests">– {{ pr.resultSkipped }}</span>
                         </div>
                         <p class="meta">Total: {{ getTotalTests(pr) }}</p>
                     </td>
@@ -161,8 +161,8 @@
                                     {{ getReviewStatusLabel(pr) }}
                                 </span>
                             </p>
-                            <div class="detail-actions">
-                                <button type="button" class="ghost" (click)="runAiReview(pr)"
+                            <div class="detail-actions">\n                                @if (pr.latestReviewId) {\n                                <button type="button" class="button-secondary" (click)="openReview(pr)">↗ View latest review</button>\n                                }
+                                <button type="button" class="button-primary" (click)="runAiReview(pr)"
                                     [disabled]="isReviewCreating(pr.id)">
                                     <span aria-hidden="true">◆</span>
                                     {{ isReviewCreating(pr.id) ? 'Running AI Review...' : 'Run AI Review' }}

@@ -102,3 +102,7 @@ docker compose ps
 # RUN BACKEND
 
 `docker compose up --build -d backend`
+
+# Note:
+
+- để học tốt dùng chat gpt => đọc code => chỉ cách implement từng tính năng => tự làm

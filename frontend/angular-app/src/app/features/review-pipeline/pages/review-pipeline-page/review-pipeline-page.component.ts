@@ -27,6 +27,12 @@ import { PipelineToolbarComponent } from '../../components/pipeline-toolbar/pipe
 export class ReviewPipelinePageComponent {
     readonly connectingFromNodeId = signal<string | null>(null);
 
+    readonly nodeCount = computed(() => this.pipelineService.nodes().length);
+    readonly aiNodeCount = computed(() => this.pipelineService.nodes().filter((node) => node.category === 'AI').length);
+    readonly connectionCount = computed(() => this.pipelineService.edges().length);
+    readonly completedNodeCount = computed(() => Object.values(this.pipelineService.executionState().nodeResults)
+        .filter((result) => result.status === 'success').length);
+
     readonly statusLabel = computed(() => {
         switch (this.pipelineService.pipelineStatus()) {
             case 'running':

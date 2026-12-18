@@ -1,0 +1,145 @@
+<section class="dependency-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">AI ENGINE / WORKFLOW TOPOLOGY</p>
+      <h1>Dependency Graph</h1>
+      <p class="subtitle">Visualize how a pull request flows through context building, parallel AI reviewers, validation
+        and publishing.</p>
+    </div>
+    <div class="header-actions">
+      <span class="run-state" [class.running]="graphStatus() === 'running'"><i></i>{{ graphStatus() === 'running' ?
+        'Running' : 'Last run · Success' }}</span>
+      <button class="button-secondary" type="button" (click)="showExecution.set(!showExecution())">{{ showExecution() ?
+        'Hide run details' : 'Run details' }}</button>
+      <button class="button-primary" type="button" (click)="runDemo()">▶ Run review</button>
+    </div>
+  </header>
+
+  <section class="summary-strip">
+    <div class="summary-item"><span class="metric-icon blue">⌘</span>
+      <div><strong>11</strong><small>Nodes</small></div>
+    </div>
+    <div class="summary-item"><span class="metric-icon violet">⇢</span>
+      <div><strong>12</strong><small>Connections</small></div>
+    </div>
+    <div class="summary-item"><span class="metric-icon green">✓</span>
+      <div><strong>{{ successCount() }} / 11</strong><small>Completed nodes</small></div>
+    </div>
+    <div class="summary-item"><span class="metric-icon amber">ϟ</span>
+      <div><strong>3</strong><small>Parallel reviewers</small></div>
+    </div>
+    <div class="summary-item last-run"><small>LAST EXECUTION</small><strong>PR #248 ·
+        refactor/auth-guard</strong><span>12.8s · 4,860 tokens · Dec 18, 2026</span></div>
+  </section>
+
+  <div class="graph-toolbar">
+    <div class="toolbar-left">
+      <span class="toolbar-label">VIEW</span>
+      <button type="button" [class.active]="selectedFilter() === 'all'" (click)="selectedFilter.set('all')">Full
+        graph</button>
+      <button type="button" [class.active]="selectedFilter() === 'ai'" (click)="selectedFilter.set('ai')">AI
+        reviewers</button>
+      <button type="button" [class.active]="selectedFilter() === 'system'" (click)="selectedFilter.set('system')">System
+        nodes</button>
+    </div>
+    <div class="toolbar-right"><span class="legend-dot done"></span> Completed <span class="legend-dot idle"></span> Not
+      run <span class="legend-dot route"></span> Conditional route</div>
+  </div>
+
+  <div class="graph-layout">
+    <section class="canvas-panel">
+      <div class="canvas-meta"><span><b>Review workflow</b> <span class="muted">· Default PR review
+            graph</span></span><span class="canvas-hint">Click a node to inspect</span></div>
+      <div class="graph-scroll">
+        <div class="graph-world">
+          <svg class="graph-edges" viewBox="0 0 2200 560" aria-label="Workflow connections">
+            <defs>
+              <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L6,3 z" fill="#a3a6ad" />
+              </marker>
+            </defs>
+            @for (edge of edges; track edge.from + '-' + edge.to) {
+            <path class="edge-line" [class.edge-active]="graphStatus() === 'success'" [attr.d]="edgePath(edge)"
+              marker-end="url(#arrowhead)"></path>
+            }
+          </svg>
+          @for (node of nodes; track node.id) {
+          @if (nodeVisible(node)) {
+          <button type="button" class="graph-node" [class.selected]="selectedNodeId() === node.id"
+            [class.done]="node.status === 'success'" [class.idle]="node.status === 'idle'"
+            [class.conditional]="node.status === 'conditional'" [style.left.px]="node.x" [style.top.px]="node.y"
+            (click)="selectNode(node.id)">
+            <span class="node-icon">{{ node.icon }}</span>
+            <span class="node-copy"><small>{{ node.category }}</small><strong>{{ node.title }}</strong><span>{{
+                node.subtitle }}</span></span>
+            <span class="node-status">{{ node.status === 'success' ? '✓' : node.status === 'conditional' ? '◇' : '○'
+              }}</span>
+          </button>
+          }
+          }
+          <span class="branch-label parallel-label">Parallel execution</span>
+          <span class="branch-label gate-label">Conditional routing</span>
+        </div>
+      </div>
+      <div class="canvas-footer"><span>Graph version <b>v1.3</b> · Updated just now</span><span><span
+            class="mini-dot"></span> {{ successCount() }} nodes succeeded</span></div>
+    </section>
+
+    <aside class="inspector">
+      <div class="inspector-header">
+        <div>
+          <p class="eyebrow">NODE INSPECTOR</p>
+          <h2>{{ selectedNode().title }}</h2>
+        </div><span class="node-type">{{ selectedNode().category }}</span>
+      </div>
+      <p class="node-description">{{ selectedNode().description }}</p>
+      <div class="inspector-section"><label>Execution status</label>
+        <div class="status-line"><span class="status-check">{{ selectedNode().status === 'success' ? '✓' :
+            selectedNode().status === 'conditional' ? '◇' : '○' }}</span><strong>{{ selectedNode().status === 'success'
+            ? 'Completed' : selectedNode().status === 'conditional' ? 'Conditional' : 'Not executed' }}</strong><span
+            class="status-time">{{ selectedNode().status === 'success' ? '1.2s' : '—' }}</span></div>
+      </div>
+      @if (selectedNode().model) { <div class="inspector-section"><label>Model</label>
+        <div class="detail-chip">✦ {{ selectedNode().model }}</div>
+      </div> }
+      <div class="inspector-section"><label>Responsibilities</label>
+        <ul>@for (detail of selectedNode().details; track detail) { <li>{{ detail }}</li> }</ul>
+      </div>
+      <div class="inspector-section"><label>Connections</label>
+        <div class="connection-row"><span>Incoming</span><b>{{ selectedNodeIncomingCount() }}</b></div>
+        <div class="connection-row"><span>Outgoing</span><b>{{ selectedNodeOutgoingCount() }}</b></div>
+      </div>
+      <button type="button" class="button-secondary full-width" (click)="showExecution.set(true)">View execution details
+        ↗</button>
+    </aside>
+  </div>
+
+  @if (showExecution()) {
+  <section class="execution-panel">
+    <div class="execution-title">
+      <div>
+        <p class="eyebrow">LATEST RUN</p>
+        <h2>Execution timeline</h2>
+      </div><span class="success-tag">✓ Completed successfully</span>
+    </div>
+    <div class="timeline">
+      <div class="timeline-step"><span class="timeline-check">✓</span>
+        <div><strong>Context Builder</strong><small>Built review context · 1.8s</small></div><span
+          class="duration">1.8s</span>
+      </div>
+      <div class="timeline-step parallel"><span class="timeline-check">✓</span>
+        <div><strong>3 AI reviewers executed in parallel</strong><small>Logic · Security · Quality</small></div><span
+          class="duration">7.4s</span>
+      </div>
+      <div class="timeline-step"><span class="timeline-check">✓</span>
+        <div><strong>Aggregate & validate findings</strong><small>4 findings · 1 high · 2 medium · 1 low</small></div>
+        <span class="duration">2.1s</span>
+      </div>
+      <div class="timeline-step"><span class="timeline-check">✓</span>
+        <div><strong>Publish review & persist result</strong><small>GitHub review posted · Trace saved</small></div>
+        <span class="duration">1.5s</span>
+      </div>
+    </div>
+  </section>
+  }
+</section>

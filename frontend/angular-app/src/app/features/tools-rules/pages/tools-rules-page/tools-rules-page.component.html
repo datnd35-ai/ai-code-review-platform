@@ -1,0 +1,202 @@
+<div class="tools-page">
+    <header class="page-head">
+        <div>
+            <div class="eyebrow">AI ENGINEERING WORKSPACE <span class="slash">/</span> AGENT CONFIGURATION</div>
+            <h1>Tools &amp; Rules</h1>
+            <p>Control what the review agent can do, which policies it follows, and where it needs approval.</p>
+        </div>
+        <div class="head-actions"><span class="env-pill"><i></i> REVIEW ENGINE · CONFIG</span><button
+                class="btn secondary" (click)="save()">Save configuration</button><button class="btn primary"
+                (click)="showAddTool.set(true)">＋ Add tool</button></div>
+    </header>
+    @if (notice()) {<div class="notice">{{notice()}}<button (click)="closeNotice()">×</button></div>}
+    <section class="stats">
+        <article><span class="stat-label">REGISTERED TOOLS</span><strong>{{tools().length}}<small>
+                    tools</small></strong><span class="stat-foot">Across 5 tool groups</span></article>
+        <article><span class="stat-label">ACTIVE TOOLS</span><strong>{{enabledTools()}}<small> /
+                    {{tools().length}}</small></strong><span class="stat-foot"><b class="green-dot"></b> Available to
+                agent loop</span></article>
+        <article><span class="stat-label">ACTIVE REVIEW RULES</span><strong>{{enabledRules()}}<small> /
+                    {{rules().length}}</small></strong><span class="stat-foot">Policy set · Code review v1</span>
+        </article>
+        <article><span class="stat-label">TOOL INVOCATIONS</span><strong>{{totalCalls()}}<small>
+                    total</small></strong><span class="stat-foot">Sample runtime metrics</span></article>
+    </section>
+    <nav class="tabs"><button [class.active]="activeTab()==='tools'" (click)="setTab('tools')">⌘ Tool Registry
+            <b>{{tools().length}}</b></button><button [class.active]="activeTab()==='rules'" (click)="setTab('rules')">☷
+            Review Rules <b>{{rules().length}}</b></button><button [class.active]="activeTab()==='permissions'"
+            (click)="setTab('permissions')">♙ Permissions &amp; Guardrails</button></nav>
+    @if(activeTab()==='tools'){<div class="content-grid">
+        <section class="registry panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Tool registry</h2>
+                    <p>Tools available to the AI agent during a review run.</p>
+                </div><span class="live-label">● REGISTRY</span>
+            </div>
+            <div class="toolbar"><label class="search">⌕ <input [value]="search()"
+                        (input)="search.set($any($event.target).value)"
+                        placeholder="Search tools, descriptions..." /></label><select [value]="category()"
+                    (change)="category.set($any($event.target).value)">
+                    <option>All categories</option>
+                    <option>GitHub</option>
+                    <option>Code Analysis</option>
+                    <option>Repository</option>
+                    <option>AI / Memory</option>
+                    <option>Utility</option>
+                </select></div>
+            <div class="tool-list">
+                <div class="table-header"><span>TOOL /
+                        DESCRIPTION</span><span>GROUP</span><span>RISK</span><span>STATE</span></div>@for(tool of
+                filteredTools();track tool.id){<button class="tool-row" [class.selected]="selectedToolId()===tool.id"
+                    (click)="selectTool(tool.id)"><span class="tool-main"><span
+                            class="tool-icon">{{toolIcon(tool.category)}}</span><span><strong>{{tool.name}}</strong><small>{{tool.description}}</small></span></span><span
+                        class="category-tag">{{tool.category}}</span><span class="risk"
+                        [class.high]="tool.risk==='High'"
+                        [class.medium]="tool.risk==='Medium'">{{tool.risk}}</span><span class="state"
+                        [class.off]="tool.status==='Disabled'"><i></i>{{tool.status}}</span></button>}@if(filteredTools().length===0){
+                <div class="empty">No tools match your search.</div>}
+            </div>
+            <div class="registry-foot">Showing {{filteredTools().length}} of {{tools().length}} registered tools
+                <span>Tool definitions · sample data</span>
+            </div>
+        </section>
+        <aside class="inspector panel">@if (selectedTool(); as tool) {<div class="inspector-head">
+                <div><span class="eyebrow">TOOL INSPECTOR</span>
+                    <h2>{{tool.name}}</h2>
+                </div><span class="state" [class.off]="tool.status==='Disabled'"><i></i>{{tool.status}}</span>
+            </div>
+            <p class="tool-description">{{tool.description}}</p>
+            <div class="inspector-section">
+                <h3>TOOL METADATA</h3>
+                <div class="meta-row"><span>Tool ID</span><code>{{tool.id}}</code></div>
+                <div class="meta-row"><span>Category</span><b>{{tool.category}}</b></div>
+                <div class="meta-row"><span>Implementation</span><b>{{tool.source}}</b></div>
+                <div class="meta-row"><span>Risk level</span><b class="risk" [class.high]="tool.risk==='High'"
+                        [class.medium]="tool.risk==='Medium'">{{tool.risk}}</b></div>
+            </div>
+            <div class="inspector-section">
+                <h3>ACCESS PERMISSION</h3>
+                <div class="permission-card">♙ <div><b>{{tool.permission}}</b><small>Granted capability for this
+                            tool</small></div>
+                </div>
+                <p class="muted">Follow least-privilege access. Write or execution capabilities require explicit
+                    enablement.</p>
+            </div>
+            <div class="inspector-section">
+                <h3>RUNTIME OBSERVATION <span class="sample">SAMPLE</span></h3>
+                <div class="runtime-grid">
+                    <div><small>Invocations</small><b>{{tool.calls}}</b></div>
+                    <div><small>Avg. latency</small><b>{{tool.latency}}</b></div>
+                </div>
+            </div>
+            <div class="inspector-actions"><button class="btn secondary"
+                    (click)="toggleTool(tool.id)">{{tool.status==='Enabled'?'Disable tool':'Enable
+                    tool'}}</button><button class="btn tertiary"
+                    (click)="notice.set('Tool schema editor is planned for backend integration.')">View schema
+                    ↗</button></div>}
+        </aside>
+    </div>}
+    @else if (activeTab() === 'rules') {<section class="panel rules-panel">
+        <div class="panel-head">
+            <div>
+                <h2>Review policy rules</h2>
+                <p>Checks applied to code changes and finding classification.</p>
+            </div><button class="btn secondary"
+                (click)="notice.set('Rule editor will be connected to the policy backend in a future iteration.')">＋
+                Create rule</button>
+        </div>
+        <div class="rule-summary"><span><i class="green-dot"></i> {{enabledRules()}} rules active</span><span>Applied
+                during Review Validator stage</span><span>Policy profile: <b>Default engineering</b></span></div>
+        <div class="rules-table">
+            <div class="table-header">
+                <span>RULE</span><span>CATEGORY</span><span>SEVERITY</span><span>SCOPE</span><span>ENABLED</span>
+            </div>
+            @for(rule of rules();track rule.id){<div class="rule-row">
+                <div class="rule-main"><strong>{{rule.name}}</strong><small>{{rule.description}}</small></div><span
+                    class="category-tag">{{rule.category}}</span><span class="severity"
+                    [class.critical]="rule.severity==='Critical'" [class.high]="rule.severity==='High'"
+                    [class.low]="rule.severity==='Low'">{{rule.severity}}</span><span
+                    class="scope">{{rule.scope}}</span><button class="switch" [class.on]="rule.enabled"
+                    (click)="toggleRule(rule.id)" [attr.aria-label]="'Toggle '+rule.name"><i></i></button>
+            </div>}
+        </div>
+    </section>}
+    @else {<div class="permissions-grid">
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Agent guardrails</h2>
+                    <p>Safety boundaries for tool execution and review actions.</p>
+                </div><span class="live-label">POLICY</span>
+            </div>
+            <div class="guardrail">
+                <div><b>Read-only by default</b>
+                    <p>Repository and PR inspection tools can read context. External writes remain disabled unless
+                        explicitly approved.</p>
+                </div><span class="badge good">Enforced</span>
+            </div>
+            <div class="guardrail">
+                <div><b>High-risk tool approval</b>
+                    <p>Command execution and publishing review comments require a human approval gate.</p>
+                </div><span class="badge good">Enforced</span>
+            </div>
+            <div class="guardrail">
+                <div><b>Tool-call audit trail</b>
+                    <p>Record tool name, argument summary, result status, latency and trace reference.</p>
+                </div><span class="badge planned">Planned</span>
+            </div>
+            <div class="guardrail">
+                <div><b>Argument schema validation</b>
+                    <p>Validate tool input against declared JSON schema before execution.</p>
+                </div><span class="badge good">Enforced</span>
+            </div>
+        </section>
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Permission matrix</h2>
+                    <p>Capability overview by tool group.</p>
+                </div>
+            </div>
+            <div class="matrix">
+                <div class="matrix-row header">
+                    <span>CAPABILITY</span><span>READ</span><span>WRITE</span><span>EXECUTE</span>
+                </div>
+                <div class="matrix-row"><b>GitHub</b><span class="yes">✓</span><span>—</span><span>—</span></div>
+                <div class="matrix-row"><b>Repository</b><span class="yes">✓</span><span>—</span><span>—</span></div>
+                <div class="matrix-row"><b>Code Analysis</b><span class="yes">✓</span><span>—</span><span
+                        class="warn">Approval</span></div>
+                <div class="matrix-row"><b>Review Actions</b><span class="yes">✓</span><span
+                        class="warn">Approval</span><span>—</span></div>
+                <div class="matrix-row"><b>Memory</b><span class="yes">✓</span><span
+                        class="warn">Policy</span><span>—</span></div>
+            </div>
+            <div class="permission-note">Least privilege · Human-in-the-loop for external side effects</div>
+        </section>
+    </div>}
+    @if (showAddTool()) {<div class="modal-backdrop" (click)="showAddTool.set(false)">
+        <section class="modal" (click)="$event.stopPropagation()">
+            <div class="panel-head">
+                <div><span class="eyebrow">TOOL REGISTRY</span>
+                    <h2>Add a tool</h2>
+                </div><button class="close" (click)="showAddTool.set(false)">×</button>
+            </div>
+            <p>Custom tools require an implementation and JSON input schema in the AI Agent Engine.</p><label>Tool
+                name<input placeholder="e.g. inspect_dependency_tree" /></label><label>Category<select>
+                    <option>Code Analysis</option>
+                    <option>Repository</option>
+                    <option>GitHub</option>
+                    <option>AI / Memory</option>
+                    <option>Utility</option>
+                </select></label><label>Description<textarea
+                    placeholder="What does the tool do and when should the agent use it?"></textarea></label>
+            <div class="modal-foot"><button class="btn secondary"
+                    (click)="showAddTool.set(false)">Cancel</button><button class="btn primary"
+                    (click)="showAddTool.set(false);notice.set('Draft closed. Implement the tool and schema in the engine before registering.')">Save
+                    draft</button></div>
+        </section>
+    </div>}
+    <footer class="page-footer"><span>TOOLS &amp; RULES <b>·</b> AGENT POLICY CONTROL</span><span>UI PREVIEW · DATA NOT
+            CONNECTED TO BACKEND</span></footer>
+</div>
