@@ -63,3 +63,15 @@ Chỉ cần set thêm:
 `LANGFUSE_BASE_URL` vẫn được hỗ trợ để tương thích cũ (engine sẽ tự map sang `LANGFUSE_HOST` nếu chưa set).
 
 Khi có đủ `LANGFUSE_PUBLIC_KEY` + `LANGFUSE_SECRET_KEY`, `OpenAIProvider` sẽ tự chuyển sang Langfuse wrapper để mọi lần gọi LLM xuất hiện trong mục Tracing của Langfuse.
+
+## Phase B implementation (current)
+
+- Unified diff parser provides old/new line mapping, added/deleted/renamed/binary metadata and strict/lenient malformed-diff handling.
+- ContextBuilder parses the diff, keeps diff-first ordering, deduplicates and relevance-ranks supplemental context, and applies a character budget with truncation metadata.
+- RepositoryAccess is a read-only security boundary with canonical root checks, traversal/absolute/symlink protection, denied secret/config paths, redaction, binary detection and bounded reads.
+- MVP repository tools: `get_file_content`, `search_symbol`, and `find_related_tests`; tool schemas are validated and results include truncation metadata.
+- ToolExecutor adds call IDs, call/time limits, repeat-call protection and structured errors; registry rejects duplicate names and validates arguments.
+- ReviewAgent adds evidence-oriented prompts, confidence bounds, run/context metadata, and preserved reviewer prompt/response messages. AgentRunner can prefetch changed-file/test context when `repo_root` is supplied.
+- Regression + Phase B tests: `pytest -q` currently passes 48 tests.
+
+**Integration note:** the current OpenAI provider still uses structured-JSON responses rather than native OpenAI function/tool calling. Repository context is currently fetched deterministically before reviewer passes; model-driven tool request/response continuation is a follow-on to complete fully interactive multi-round tool use.

@@ -7,6 +7,7 @@ from typing import Any
 class ToolMetadata:
     name: str
     description: str
+    input_schema: dict[str, Any] | None = None
 
 
 class BaseTool(ABC):

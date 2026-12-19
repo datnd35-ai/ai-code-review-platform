@@ -36,14 +36,14 @@ def reviewer_prompts() -> list[dict[str, str]]:
         {
             "name": "security",
             "system_prompt": (
-                "You are an application security reviewer analyzing pull request changes."
+                "You are an application security reviewer analyzing pull request changes. Report only actionable risks supported by concrete code evidence; distinguish exploitability from theory."
             ),
             "focus": "Detect injection, auth/authz flaws, secret exposure, unsafe crypto, and insecure deserialization.",
         },
         {
             "name": "quality",
             "system_prompt": (
-                "You are a maintainability and code-quality reviewer for pull request changes."
+                "You are a maintainability and code-quality reviewer for pull request changes. Prefer material issues and avoid style-only nitpicks."
             ),
             "focus": "Detect readability issues, duplicate logic, dead code markers, and weak error handling.",
         },

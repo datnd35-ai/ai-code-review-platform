@@ -32,7 +32,7 @@ class ReviewValidator:
             if not self.REQUIRED_KEYS.issubset(set(finding.keys())):
                 continue
 
-            normalized = self._normalize_finding(finding)
+            normalized = self._normalize_finding(finding, context)
             if normalized is None:
                 continue
 
@@ -47,7 +47,7 @@ class ReviewValidator:
 
         return valid_findings
 
-    def _normalize_finding(self, finding: dict[str, Any]) -> dict[str, Any] | None:
+    def _normalize_finding(self, finding: dict[str, Any], context: dict[str, Any] | None = None) -> dict[str, Any] | None:
         severity = str(finding.get("severity", "")).lower().strip()
         if severity not in self.ALLOWED_SEVERITY:
             return None
@@ -66,6 +66,18 @@ class ReviewValidator:
         if not file_path or not title or not description:
             return None
 
+        confidence = finding.get("confidence")
+        if confidence is not None:
+            try:
+                confidence = float(confidence)
+            except (TypeError, ValueError):
+                return None
+            if not 0.0 <= confidence <= 1.0:
+                return None
+        evidence = _optional_text(finding.get("evidence"))
+        if context and context.get("diff") and not evidence:
+            return None
+
         return {
             "reviewer": str(finding.get("reviewer") or category),
             "file_path": file_path,
@@ -76,7 +88,8 @@ class ReviewValidator:
             "description": description,
             "recommendation": _optional_text(finding.get("recommendation")),
             "suggested_fix": _optional_text(finding.get("suggested_fix")),
-            "evidence": _optional_text(finding.get("evidence")),
+            "evidence": evidence,
+            **({"confidence": confidence} if confidence is not None else {}),
         }
 
 

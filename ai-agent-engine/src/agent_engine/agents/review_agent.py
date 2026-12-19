@@ -34,6 +34,14 @@ class ReviewAgent:
             return state
 
         state.context = self.context_builder.build(state.task)
+        state.metadata.setdefault("run_id", state.run_id)
+        state.metadata.setdefault("context", {
+            "chars": state.context.get("context_chars", 0),
+            "budget": state.context.get("context_budget", 0),
+            "truncated": state.context.get("context_truncated", False),
+            "diff_parse_errors": len(state.context.get("parsed_diff", {}).get("errors", [])),
+        })
+        state.messages.append({"role": "system", "content": "Review run initialized", "run_id": state.run_id})
         raw_findings: list[dict[str, Any]] = []
 
         if self.llm_provider is not None:
@@ -51,6 +59,7 @@ class ReviewAgent:
                     focus=prompt_config["focus"],
                 )
 
+                state.messages.append({"role": "assistant", "name": prompt_config["name"], "content": user_prompt})
                 try:
                     response = self.llm_provider.generate_structured(
                         system_prompt=prompt_config["system_prompt"],
@@ -68,6 +77,7 @@ class ReviewAgent:
                 llm_metadata["total_completion_tokens"] += response.usage.completion_tokens
                 llm_metadata["total_tokens"] += response.usage.total_tokens
 
+                state.messages.append({"role": "assistant", "name": prompt_config["name"], "content": response.payload})
                 findings = response.payload.get("findings", [])
                 if isinstance(findings, list):
                     for finding in findings:
@@ -83,7 +93,9 @@ class ReviewAgent:
                     raw_findings.extend(review_method(state.context))
 
         state.findings = self.validator.validate(raw_findings, context=state.context)
+        state.metadata["review"] = {"finding_count": len(state.findings), "failed_reviewers": len(state.errors)}
         state.status = "completed"
+        state.messages.append({"role": "assistant", "content": {"status": "completed", "findings": len(state.findings)}})
         return state
 
     def _provider_from_env(self, model_name: str | None = None) -> LLMProvider | None:
